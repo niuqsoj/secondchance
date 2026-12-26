@@ -4,6 +4,8 @@ Use this document as a self-contained brief for a coding agent (or team) to buil
 
 When working inside this repository, [AGENTS.md](AGENTS.md) describes the concrete code conventions and commands, and `src/game/content.ts` is the executable source of truth for balance and content data. The values below mirror the current implementation.
 
+> **Published reference:** [github.com/niuqsoj/secondchance](https://github.com/niuqsoj/secondchance) · live at [niuqsoj.github.io/secondchance](https://niuqsoj.github.io/secondchance/) · MIT © 2026 niuqsoj · README screenshots in [`docs/screenshots/`](docs/screenshots/).
+
 ---
 
 ## 1. Role and objective
@@ -27,7 +29,8 @@ A working project containing:
 5. Working fullscreen mode across the title screen, gameplay, and settings.
 6. Versioned, validated persistence for settings, progress, campaign save, and Endless save.
 7. Tests: unit/rule/integration tests, a balance simulation, and real-browser end-to-end scenarios.
-8. Docs: `README.md` (run/play/test guide), `AGENTS.md` (agent/contributor guide), and this `PROMPT.md`.
+8. Docs: a polished `README.md` (landing page with screenshots, live link, rules, run/play/test guide), `AGENTS.md` (agent/contributor guide), and this `PROMPT.md`.
+9. Repository and release setup: MIT `LICENSE`, `.github/workflows/ci.yml` for verification and GitHub Pages deployment, and `package.json` metadata (`license`, `engines`, `homepage`, `repository`, `bugs`).
 
 ---
 
@@ -281,7 +284,7 @@ A reference sensible route rehomes two animals on Day 1, Pepper on Day 2 (after 
 
 - **Stack:** Vite + TypeScript strict mode. No runtime UI framework or game engine. DOM rendering with typed template functions is fine. Use `@fontsource-variable` packages for fonts.
 - **Scripts:** `dev`, `build` (`tsc --noEmit && vite build`), `preview`, `typecheck`, `test` (Vitest), `test:watch`, `test:e2e` (Playwright).
-- **Hosting:** static production build with relative asset base (`base: './'`), port 4173 for dev/preview (strictPort), works offline; no runtime external requests. Add a local SVG favicon.
+- **Hosting:** static production build with relative asset base (`base: './'`), port 4173 for dev/preview (strictPort), works offline; no runtime external requests. Add a local SVG favicon. The reference build is published from `main` to GitHub Pages at https://niuqsoj.github.io/secondchance/ via GitHub Actions (see section 16).
 - **Module structure (reference):**
   - `src/game/types.ts`, `src/game/content.ts`, `src/game/engine.ts` — pure engine/data, no DOM/i18n imports.
   - `src/i18n/index.ts`, `src/i18n/locales/en.ts`, `fr.ts` — localization helpers and typed dictionaries.
@@ -318,9 +321,11 @@ Requirements:
 
 ## 13. Tests and acceptance criteria
 
+Reference implementation: **80 Vitest tests across 6 suites** and **10 Playwright E2E scenarios**, all run on Node 24 in CI and passing before deployment.
+
 ### Automated tests
 
-- **Vitest unit/integration (80+ checks):**
+- **Vitest unit/integration (80+ checks; reference: 80 tests in 6 files):**
   - campaign setup and content invariants;
   - care gains/costs/caps/once-per-day, ordering of blocked reasons, purity;
   - intro evaluation and matching (species/must/bonus/avoid, readiness, fees, trust, matchmaker);
@@ -346,7 +351,7 @@ Requirements:
   9. extra-large text mode has no horizontal overflow and dialogs fit;
   10. full 7-day campaign to 3-paw results, goals/stats/letters, language switch on results, reload → results, Continue in Endless, quit to title, Continue Endless resumes.
 - E2E fails on any console error or page error; assertions wait for actual DOM state (no blind sleeps).
-- On a fresh machine install Playwright Chromium (`npx playwright install chromium` + system dependencies); document this.
+- On a fresh machine install Playwright Chromium (`npx playwright install --with-deps chromium`; system dependencies need admin rights, and CI uses the same command); document this.
 
 ### Manual/quality acceptance
 
@@ -377,4 +382,21 @@ Requirements:
 3. **Storage & platform adapters:** versioned localStorage, save validation, settings/progress; fullscreen adapter with tests; Web Audio engine.
 4. **Playable vertical slice:** app controller, title, briefing, play (cards/visitors/care tray), intro preview, celebration, recap, shop, settings/help/menu, results, Endless. Wire autosave, focus management, modal routing, fullscreen, and language switching.
 5. **Content and polish:** all 12 animals/14 visitors/upgrades/diary/letters in both languages; complete SVG art; CSS tokens/layout animations; accessibility/reduced motion/text scale; responsive checks.
-6. **Verification:** expand unit tests and balance simulation; write Playwright scenarios; run build against production preview; verify real browser fullscreen and French layouts; tune balance only with tests updated; write README, AGENTS, and PROMPT.
+6. **Verification and publishing:** expand unit tests and balance simulation; write Playwright scenarios; run build against production preview; verify real browser fullscreen and French layouts; tune balance only with tests updated; write README, AGENTS, and PROMPT; add `LICENSE` and the CI/Pages workflow; push `main` and verify the deployed GitHub Pages build.
+
+---
+
+## 16. Repository, CI, and publishing (reference implementation)
+
+- **Repository:** public `niuqsoj/secondchance`, default branch `main`; **live game:** https://niuqsoj.github.io/secondchance/.
+- **License:** MIT © 2026 niuqsoj (`LICENSE`). `package.json` keeps `"private": true` and adds `license`, `engines` (`>=20.19.0`), `homepage`, `repository`, and `bugs`.
+- **Workflow:** `.github/workflows/ci.yml` (`CI & GitHub Pages`):
+  - triggers: pushes to `main`, pull requests, and `workflow_dispatch`;
+  - permissions: `contents: read`, `pages: write`, `id-token: write`;
+  - concurrency: one run per workflow/ref, cancelling superseded pull-request runs but not `main`;
+  - `verify` job (Node 24, 20-minute timeout): `npm ci`, `npm run typecheck`, `npm test`, `npx playwright install --with-deps chromium`, `npm run test:e2e`, then `npm run build`; on failure it uploads `test-results/` and `playwright-report/` as an artifact (7-day retention);
+  - `deploy` job (non-PR runs on `main` only, after `verify` succeeds): uploads `dist/` with `actions/upload-pages-artifact` and publishes it with `actions/deploy-pages` to the `github-pages` environment;
+  - GitHub Pages is set to **Source: GitHub Actions**; there is no `gh-pages` branch and `dist/` is never committed.
+- **Subpath hosting:** `vite.config.ts` keeps `base: './'`, so the bundle and favicon resolve under `/secondchance/` as well as locally.
+- **README expectations:** centered title screenshot (WebP) as hero, CI/Play/License badges, prominent "Play in your browser" link, gameplay and introduction screenshots with descriptive alt text, concise feature highlights, complete how-to-play/rules/controls/accessibility/setup/testing/structure/save-key/architecture notes, links to `AGENTS.md` and `PROMPT.md`, and a license section. Screenshots live in `docs/screenshots/` as optimized WebP captures of the production build and are never loaded by the game.
+- **Release checklist:** run typecheck, unit tests, build, and E2E; check `git status` excludes `node_modules/`, `dist/`, `test-results/`, and `playwright-report/`; push `main`; confirm the `verify` and `deploy` jobs pass; confirm the live Pages URL and its JS/CSS assets return HTTP 200.

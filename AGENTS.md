@@ -27,9 +27,23 @@ npm run test:e2e     # Playwright, e2e/game.spec.ts (10 scenarios)
 
 - Node 20.19+ is required (developed on Node 24).
 - Playwright reuses an existing server on `http://127.0.0.1:4173` if present. On a fresh machine run `npx playwright install --with-deps chromium` (system dependencies require admin rights).
-- CI (`.github/workflows/ci.yml`) runs typecheck, unit tests, E2E and build on Node 24 for every push and pull request. Pushes to `main` deploy `dist/` to GitHub Pages at https://niuqsoj.github.io/secondchance/.
+- CI (`.github/workflows/ci.yml`) runs typecheck, unit tests, E2E and build on Node 24 for every push, pull request and manual dispatch. Pushes to `main` deploy `dist/` to GitHub Pages at https://niuqsoj.github.io/secondchance/.
 - `npm run build` runs the strict type check; never commit code that fails it.
 - For balance changes, run unit tests **and** E2E; `tests/simulation.test.ts` and the full-campaign E2E follow a specific 9-adoption route.
+- Keep `package-lock.json` in sync with `package.json` (CI installs with `npm ci`); run `npm install` after changing dependencies or package metadata that affects the lockfile root entry.
+
+## Repository, CI, and publishing
+
+- **Repository:** [niuqsoj/secondchance](https://github.com/niuqsoj/secondchance) (public, default branch `main`).
+- **Live site:** [niuqsoj.github.io/secondchance](https://niuqsoj.github.io/secondchance/), deployed from `main` by GitHub Actions. GitHub Pages is configured with **Source: GitHub Actions** (not a `gh-pages` branch); there is no committed build output.
+- **Workflow:** `.github/workflows/ci.yml` (`CI & GitHub Pages`):
+  - `verify` runs on every push, pull request and manual dispatch: Node 24, `npm ci`, typecheck, unit tests, `npx playwright install --with-deps chromium`, E2E tests, then `npm run build`. On failure it uploads `test-results/` and `playwright-report/` as the `playwright-artifacts` artifact (7-day retention).
+  - `deploy` runs only for non-PR runs on `main` after `verify` succeeds: the build is uploaded with `actions/upload-pages-artifact` and deployed with `actions/deploy-pages` to the `github-pages` environment.
+  - Top-level permissions are `contents: read`, `pages: write`, `id-token: write`. Concurrency cancels superseded PR runs but not `main` runs.
+- `vite.config.ts` uses `base: './'` so the production bundle works from the `/secondchance/` Pages subpath. Keep asset references relative in `index.html` and CSS; do not switch to absolute `/assets/...` paths.
+- **License:** MIT © 2026 niuqsoj (`LICENSE`). If the repository is renamed or transferred, update `LICENSE` only if the holder changes, and keep `package.json` (`homepage`, `repository`, `bugs`, `license`), README badges/links, `AGENTS.md`, and `PROMPT.md` in sync.
+- **README screenshots:** `docs/screenshots/title.webp`, `gameplay.webp`, and `intro.webp` are real captures of the production build (1440×900 at 2×, encoded to 1800px-wide WebP). They are documentation assets only, never loaded by the game; regenerate them when visible UI or copy changes.
+- **Doc changes:** README/AGENTS/PROMPT edits still trigger the workflow on push (there is no docs-only bypass). Verify links and screenshot paths with the repository-relative paths used on GitHub.
 
 ## Architecture map
 
@@ -176,6 +190,7 @@ npm run test:e2e   # required for UI, flow, focus, fullscreen, copy, or layout c
 - **i18n/content changes:** add keys to both locales; ensure key/placeholder parity and array length checks pass; check French copy on 1024×768 and at 1.25 text scale. Static content lengths are asserted against `GENERATED_*` constants and `LETTER_TEMPLATE_COUNT`.
 - **UI changes:** E2E defaults to `locale: 'en-US'`, 1280×800 and port 4173. Use the existing data attributes/focus keys (`data-testid`, `data-focus-key`, `data-action`). Tests assert no console errors. The full campaign E2E is the longest (~30s); keep its route valid if balance/UI selectors change.
 - **Accessibility changes:** verify focus trap, Escape behavior, focus restoration, visible labels, and `#live` announcements manually or via E2E.
+- **Docs/content-only changes:** links, screenshot references, badge URLs, and workflow descriptions must resolve against `niuqsoj/secondchance`; no test run is required locally for pure prose edits, but the push still runs CI.
 
 ## Definition of done
 
@@ -184,4 +199,4 @@ npm run test:e2e   # required for UI, flow, focus, fullscreen, copy, or layout c
 - Keyboard-only path works for selection, care shortcuts, modals, and confirmations; focus is never lost to `<body>` after a modal action.
 - Autosave works after actions; refresh → Continue restores the same state; corrupt saves fail gracefully.
 - Standard layouts fit at 1024×768, 1366×768, and 1920×1080; extra-large text has no horizontal overflow and remains usable.
-- README / AGENTS / PROMPT are updated when public behaviour, commands, architecture, or rules change.
+- README / AGENTS / PROMPT are updated when public behaviour, commands, architecture, rules, repository URLs, CI, or deployment details change; README screenshots are refreshed when the visible UI changes.

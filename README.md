@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://niuqsoj.github.io/secondchance/"><strong>Play in your browser</strong></a> ·
+  <a href="https://github.com/niuqsoj/secondchance">Source on GitHub</a> ·
   <a href="#inside-the-shelter">Screenshots</a> ·
   <a href="#how-to-play">How to play</a> ·
   <a href="#run-it-locally">Run locally</a> ·
@@ -149,9 +150,11 @@ The unit suite covers engine rules, balance simulation, i18n parity, storage val
 - 1024×768 layouts in both languages and extra-large text with no horizontal overflow;
 - a complete seven-day campaign to a 3-paw result, live language switching on the results page, and carry-over into Endless mode.
 
-### Continuous integration and GitHub Pages
+### Repository, continuous integration and GitHub Pages
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request: `npm ci`, typecheck, unit tests, Chromium E2E tests and the production build. On `main`, a successful run uploads `dist/` and deploys it to **GitHub Pages** at [niuqsoj.github.io/secondchance](https://niuqsoj.github.io/secondchance/). Playwright traces and screenshots from failed runs are uploaded as workflow artifacts.
+Source code lives at **[niuqsoj/secondchance](https://github.com/niuqsoj/secondchance)** on GitHub, and the playable build is published at **[niuqsoj.github.io/secondchance](https://niuqsoj.github.io/secondchance/)**.
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push, pull request and manual dispatch using Node 24: `npm ci`, typecheck, unit tests, Playwright Chromium E2E tests and the production build. On `main`, a successful run uploads `dist/` and deploys it to **GitHub Pages** with the official Pages actions. Playwright traces and screenshots from failed runs are uploaded as workflow artifacts; the full history is on the [Actions page](https://github.com/niuqsoj/secondchance/actions/workflows/ci.yml).
 
 ## Project structure
 
@@ -211,6 +214,7 @@ Corrupt or incompatible saves are left untouched and reported with a notice; sta
 
 ## Project documents
 
+- [GitHub repository](https://github.com/niuqsoj/secondchance) — source code, issue tracker and Actions runs.
 - [AGENTS.md](AGENTS.md) — architecture, conventions, guardrails and test checklist for AI coding agents and contributors.
 - [PROMPT.md](PROMPT.md) — the complete build brief for recreating or substantially extending the game.
 
