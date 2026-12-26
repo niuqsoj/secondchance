@@ -1,0 +1,39 @@
+{
+  "name": "second-chance-shelter",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A cozy bilingual browser game about rescuing and rehoming shelter dogs and cats.",
+  "license": "MIT",
+  "homepage": "https://niuqsoj.github.io/secondchance/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/niuqsoj/secondchance.git"
+  },
+  "bugs": {
+    "url": "https://github.com/niuqsoj/secondchance/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.0",
+    "@fontsource-variable/nunito": "^6.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
