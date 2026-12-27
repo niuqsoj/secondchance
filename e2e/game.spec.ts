@@ -491,6 +491,18 @@ test.describe('core rescue loop', () => {
     await openApp(page);
     await startCampaign(page);
 
+    // Every animal card shows its short intro bio underneath and describes itself with it.
+    const biscuitTile = page.locator('.animal-tile').filter({ has: page.locator('[data-focus-key="animal-biscuit"]') });
+    const mochiTile = page.locator('.animal-tile').filter({ has: page.locator('[data-focus-key="animal-mochi"]') });
+    await expect(biscuitTile.locator('.animal-intro')).toHaveText(
+      'A gentle old soul with a honey-colored coat. Biscuit loves slow walks, soft blankets, and leaning his whole heart against your knees.',
+    );
+    await expect(mochiTile.locator('.animal-intro')).toHaveText(
+      "A quiet, shy cat who takes a little time to trust. Once Mochi does, you'll have a devoted shadow who purrs like a tiny engine.",
+    );
+    await expect(page.locator('[data-focus-key="animal-biscuit"]')).toHaveAttribute('aria-describedby', 'animal-intro-0');
+    await expect(page.locator('[data-focus-key="animal-mochi"]')).toHaveAttribute('aria-describedby', 'animal-intro-1');
+
     const biscuitStory = page.locator('[data-focus-key="story-biscuit"]');
     await expect(biscuitStory).toBeVisible();
     await expect(biscuitStory).toHaveAccessibleName("Read Biscuit's story");
@@ -572,15 +584,24 @@ test.describe('responsive and accessibility checks', () => {
       sw: document.documentElement.scrollWidth,
       sh: document.documentElement.scrollHeight,
       shell: document.querySelector('.game-shell')?.scrollHeight ?? 0,
-      clipped: [...document.querySelectorAll('.animal-card, .care-btn, .tray-story-btn, .visitor-card, .hud .pill, .btn--endday')]
+      clipped: [...document.querySelectorAll('.animal-card, .animal-intro, .care-btn, .tray-story-btn, .visitor-card, .hud .pill, .btn--endday')]
         .filter((el) => {
           const rect = el.getBoundingClientRect();
           return rect.width === 0 || rect.height === 0 || rect.right > innerWidth + 1 || rect.left < -1;
         })
         .map((el) => el.className),
+      introClipped: [...document.querySelectorAll('.animal-intro')]
+        .filter((el) => {
+          const rect = el.getBoundingClientRect();
+          const grid = el.closest('.animal-grid')?.getBoundingClientRect();
+          if (!grid) return true;
+          return rect.top < grid.top - 1 || rect.bottom > grid.bottom + 1 || rect.left < grid.left - 1 || rect.right > grid.right + 1;
+        })
+        .map((el) => el.textContent),
     }));
     expect(metricsEn.sw).toBeLessThanOrEqual(metricsEn.innerWidth);
     expect(metricsEn.clipped).toEqual([]);
+    expect(metricsEn.introClipped).toEqual([]);
     await expect(page.locator('[data-testid="animal-card"]')).toHaveCount(2);
 
     // Switch the whole app to French mid-session via settings.
@@ -599,7 +620,7 @@ test.describe('responsive and accessibility checks', () => {
       innerWidth,
       innerHeight,
       sw: document.documentElement.scrollWidth,
-      clipped: [...document.querySelectorAll('.animal-card, .care-btn, .tray-story-btn, .visitor-card, .hud .pill, .btn--endday')]
+      clipped: [...document.querySelectorAll('.animal-card, .animal-intro, .care-btn, .tray-story-btn, .visitor-card, .hud .pill, .btn--endday')]
         .filter((el) => {
           const rect = el.getBoundingClientRect();
           return rect.width === 0 || rect.height === 0 || rect.right > innerWidth + 1 || rect.left < -1;
@@ -608,10 +629,19 @@ test.describe('responsive and accessibility checks', () => {
       overflowLabels: [...document.querySelectorAll('.care-btn__name, .care-btn__meta, .need__label')]
         .filter((el) => el.scrollWidth > el.clientWidth + 2)
         .map((el) => el.textContent),
+      introClipped: [...document.querySelectorAll('.animal-intro')]
+        .filter((el) => {
+          const rect = el.getBoundingClientRect();
+          const grid = el.closest('.animal-grid')?.getBoundingClientRect();
+          if (!grid) return true;
+          return rect.top < grid.top - 1 || rect.bottom > grid.bottom + 1 || rect.left < grid.left - 1 || rect.right > grid.right + 1;
+        })
+        .map((el) => el.textContent),
     }));
     expect(metricsFr.sw).toBeLessThanOrEqual(metricsFr.innerWidth);
     expect(metricsFr.clipped).toEqual([]);
     expect(metricsFr.overflowLabels).toEqual([]);
+    expect(metricsFr.introClipped).toEqual([]);
 
     // The tray story button and its modal fit on screen in French too.
     const storyButton = page.locator('[data-focus-key="story-biscuit"]');

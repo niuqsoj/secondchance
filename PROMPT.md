@@ -197,7 +197,7 @@ A reference sensible route rehomes two animals on Day 1, Pepper on Day 2 (after 
 - **Title:** illustrated hero, brand, primary action (Continue campaign / Start campaign), Endless action (locked until unlocked; Start or Continue), secondary actions (New campaign, new Endless when saves exist), How to play, Settings, sound toggle, fullscreen button, language switch (top bar), short footer, and "Continue" metadata (day, adoptions). Include a saved-campaign results state ("View campaign results").
 - **Main game:**
   - Top HUD: brand, day, time pips, funds, Trust (with campaign goal marker), adoptions (count/9 in campaign, total in Endless), Shop, sound, fullscreen, menu.
-  - Kennel panel: heading + animal count + End day button; an onboarding guide banner on Day 1 until the first adoption or dismissal; animal cards with portrait, name, species, trait chips, four need meters with target ticks, and a Ready stamp; support 2–3 cards.
+  - Kennel panel: heading + animal count + End day button; an onboarding guide banner on Day 1 until the first adoption or dismissal; animal cards with portrait, name, species, trait chips, four need meters with target ticks, and a Ready stamp, each with its short localized intro bio panel directly underneath; support 2–3 cards.
   - Care tray: selected animal identity/hint + four care buttons with icon, name, cost, keyboard shortcut badge, used/disabled states and clear reasons.
   - Visitor rail: scrollable list of visitor cards with avatar, name, home, quote, wish chips (wants species, must-have, bonus, avoids), and a Meet button that names the selected animal. Disable/relabel when there is no selection or no time.
   - Empty states for quiet kennels and for all visitors having gone home happy.

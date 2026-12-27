@@ -14,7 +14,7 @@ import { renderResults } from '../src/ui/results-view';
 import { renderGame } from '../src/ui/game-view';
 import { renderTitle } from '../src/ui/title-view';
 import { renderModal } from '../src/ui/modal-views';
-import { animalStory } from '../src/ui/helpers';
+import { animalBio, animalStory } from '../src/ui/helpers';
 import type { ActiveModal, UIState, ViewModel } from '../src/ui/types';
 
 afterEach(() => setLocale('en'));
@@ -168,6 +168,37 @@ describe('game view', () => {
       expect(html).toMatch(/class="ready-stamp"[^>]*>.*?(Ready!|Prêt[\s\u00A0]?!)/s);
       expect(html).toContain(locale === 'en' ? 'Ready for adoption!' : 'Prêt pour l’adoption');
     }
+  });
+
+  it('shows the short bio under every animal card and links it as the card description', () => {
+    const game = played();
+    for (const locale of ['en', 'fr'] as const) {
+      const html = renderGame(viewModel(makeUi({ game, selectedUid: 'biscuit' }), { locale }));
+      expectClean(html, `game-intro-${locale}`);
+      expect(html.match(/class="animal-intro"/g)).toHaveLength(2);
+      expect(html).toContain('aria-describedby="animal-intro-0"');
+      expect(html).toContain('aria-describedby="animal-intro-1"');
+      expect(html).toContain(locale === 'en' ? 'A gentle old soul with a honey-colored coat.' : 'Un vieux sage tout doux au pelage couleur de miel.');
+      expect(html).toContain(locale === 'en' ? 'A quiet, shy cat who takes a little time to trust.' : 'Un chat discret et timide, qui a besoin d’un peu de temps pour faire confiance.');
+      // The intro is outside the button, so it does not bloat the accessible name.
+      expect(html).toContain(`</button>\n      <p class="animal-intro" id="animal-intro-0">`);
+    }
+
+    const generated = inPlay();
+    generated.animals = [
+      {
+        ...generated.animals[0],
+        uid: 'ga-intro-test',
+        defId: null,
+        name: 'Juniper',
+        traits: ['playful', 'chatty'],
+      },
+    ];
+    const generatedHtml = renderGame(viewModel(makeUi({ game: generated, selectedUid: 'ga-intro-test' })));
+    expectClean(generatedHtml, 'game-intro-generated');
+    expect(generatedHtml).toContain(
+      `<p class="animal-intro" id="animal-intro-0">${escapeHtml(animalBio(generated.animals[0]))}</p>`,
+    );
   });
 
   it('puts a story button in the selected animal tray only when an animal is selected', () => {

@@ -19,6 +19,7 @@ import {
   CARE_NAME_KEYS,
   NEED_ICONS,
   NEED_LABEL_KEYS,
+  animalBio,
   careDisabledReason,
   careMetaHtml,
   careMetaText,
@@ -67,9 +68,10 @@ function needMarkup(animal: AnimalState, key: NeedKey): string {
     </span>`;
 }
 
-function renderAnimalCard(animal: AnimalState, selected: boolean): string {
+function renderAnimalCard(animal: AnimalState, selected: boolean, index: number): string {
   const ready = isReady(animal);
   const speciesLabel = t(animal.species === 'dog' ? 'common.dog' : 'common.cat');
+  const introId = `animal-intro-${index}`;
   const aria = t('animal.selectAria', {
     name: animal.name,
     species: speciesLabel,
@@ -82,34 +84,38 @@ function renderAnimalCard(animal: AnimalState, selected: boolean): string {
   const art = petPortrait({ species: animal.species, look: animal.look });
   const look = petLookFor(animal.species, animal.look);
   return `
-    <button
-      type="button"
-      class="animal-card animal-card--${animal.species}${selected ? ' is-selected' : ''}${ready ? ' is-ready' : ''}"
-      data-action="select-animal"
-      data-uid="${escapeHtml(animal.uid)}"
-      data-testid="animal-card"
-      data-focus-key="animal-${escapeHtml(animal.uid)}"
-      aria-pressed="${selected}"
-      aria-label="${aria}"
-    >
-      <span class="animal-card__art" style="--pet-bg:${look.bg};--pet-accent:${look.accent}">
-        ${art}
-        ${ready ? `<span class="ready-stamp" aria-hidden="true">${icon('check')}<span>${t('common.ready')}</span></span>` : ''}
-        ${selected ? `<span class="animal-card__selected-dot" aria-hidden="true">${icon('paw')}</span>` : ''}
-      </span>
-      <span class="animal-card__body">
-        <span class="animal-card__heading">
-          <span class="animal-card__name">${actorName(animal.name)}</span>
-          <span class="species-chip species-chip--${animal.species}">${speciesLabel}</span>
+    <article class="animal-tile">
+      <button
+        type="button"
+        class="animal-card animal-card--${animal.species}${selected ? ' is-selected' : ''}${ready ? ' is-ready' : ''}"
+        data-action="select-animal"
+        data-uid="${escapeHtml(animal.uid)}"
+        data-testid="animal-card"
+        data-focus-key="animal-${escapeHtml(animal.uid)}"
+        aria-pressed="${selected}"
+        aria-label="${aria}"
+        aria-describedby="${introId}"
+      >
+        <span class="animal-card__art" style="--pet-bg:${look.bg};--pet-accent:${look.accent}">
+          ${art}
+          ${ready ? `<span class="ready-stamp" aria-hidden="true">${icon('check')}<span>${t('common.ready')}</span></span>` : ''}
+          ${selected ? `<span class="animal-card__selected-dot" aria-hidden="true">${icon('paw')}</span>` : ''}
         </span>
-        <span class="trait-list">
-          ${animal.traits.map((trait) => `<span class="trait-chip">${traitLabel(trait)}</span>`).join('')}
+        <span class="animal-card__body">
+          <span class="animal-card__heading">
+            <span class="animal-card__name">${actorName(animal.name)}</span>
+            <span class="species-chip species-chip--${animal.species}">${speciesLabel}</span>
+          </span>
+          <span class="trait-list">
+            ${animal.traits.map((trait) => `<span class="trait-chip">${traitLabel(trait)}</span>`).join('')}
+          </span>
+          <span class="needs-grid">
+            ${NEEDS.map((key) => needMarkup(animal, key)).join('')}
+          </span>
         </span>
-        <span class="needs-grid">
-          ${NEEDS.map((key) => needMarkup(animal, key)).join('')}
-        </span>
-      </span>
-    </button>`;
+      </button>
+      <p class="animal-intro" id="${introId}">${escapeHtml(animalBio(animal))}</p>
+    </article>`;
 }
 
 function renderCareButton(
@@ -349,7 +355,7 @@ export function renderGame(vm: ViewModel): string {
     : `<div class="visitor-empty"><span class="visitor-empty__icon">${icon('heart')}</span><p>${t('play.visitorsEmpty')}</p></div>`;
   const animalsMarkup = game.animals.length
     ? `<div class="animal-grid" role="group" aria-label="${t('play.animalGridAria')}">${game.animals
-        .map((animal) => renderAnimalCard(animal, selected?.uid === animal.uid))
+        .map((animal, index) => renderAnimalCard(animal, selected?.uid === animal.uid, index))
         .join('')}</div>`
     : `<div class="kennel-empty">
         <div class="kennel-empty__art" aria-hidden="true">${icon('bed')}</div>
