@@ -30,15 +30,16 @@ Built with Vite, TypeScript, vanilla DOM/CSS/SVG and the Web Audio API. No UI fr
 ## Inside the shelter
 
 <p align="center">
-  <img src="docs/screenshots/gameplay.webp" alt="Gameplay: Biscuit the dog and Mochi the cat are marked Ready! in the shelter. Today's visitors are Maya and Tom, with their wishes listed. Mochi's care bar shows Feed, Play, Freshen up and Vet check." width="880">
+  <img src="docs/screenshots/gameplay.webp" alt="Gameplay: Biscuit the dog and Mochi the cat are marked Ready! in the shelter. Today's visitors are Maya and Tom, with their wishes listed. Mochi's care tray shows Feed, Play, Freshen up, Vet check and a Story button." width="880">
 </p>
 
-<p align="center"><em>Biscuit and Mochi are ready for adoption — every visitor's wishes and every need are visible at a glance.</em></p>
+<p align="center"><em>Biscuit and Mochi are ready for adoption — every need is visible at a glance, and Mochi's story is one click away in the care tray.</em></p>
 
 ## What makes it special
 
 - **A full cozy campaign, then Endless.** Seven in-game days, 12 rescue animals drawn from a 24-animal pool, 14 visitors from a 28-visitor pool, six permanent upgrades and a 3-paw rating. Every new campaign is seeded and rerolled, then Endless keeps generating new animals and visitors forever.
-- **English and Français, side by side.** Every label, story beat, letter, generated bio, accessibility name and toast is localized. Switch language at any time, even mid-day, without losing progress or rerolling generated animals.
+- **Every rescue has a story.** Each of the 24 campaign animals has a short backstory alongside their personality bio, readable in the introduction preview or from the Story button in the care tray. Endless animals get their own generated stories too.
+- **English and Français, side by side.** Every label, story beat, letter, generated bio and story, accessibility name and toast is localized. Switch language at any time, even mid-day, without losing progress or rerolling generated animals.
 - **Matching you can understand.** Every visitor shows their species preference, must-have trait, bonus trait and deal-breaker. The introduction preview checks everything for you before you commit a time pip.
 - **Original art and sound.** All illustrations are hand-built inline SVG with configurable palettes; music and sound effects are synthesized at runtime with Web Audio. No stock assets, sprites or audio downloads.
 - **Thoughtful accessibility.** Keyboard-only play, focus trapping and restoration, reduced motion, three text sizes, fullscreen, and polite live announcements for screen readers.
@@ -74,15 +75,16 @@ Upgrades improve these actions: **Hearty kibble** makes Feed cost $2 and add +45
 Each visitor has a species preference, a must-have trait, a bonus trait and a trait to avoid. An introduction costs 1 pip whether it succeeds or is declined, and a successful match requires the animal to be Ready.
 
 <p align="center">
-  <img src="docs/screenshots/intro.webp" alt="Adoption introduction preview for Mochi and Maya: A perfect match! with each preference and need ticked, a $35 adoption donation and +6 trust." width="880">
+  <img src="docs/screenshots/intro.webp" alt="Adoption introduction preview for Mochi and Maya: A perfect match! with Mochi's bio and story, each preference and need ticked, a $35 adoption donation and +6 trust." width="880">
 </p>
 
-<p align="center"><em>A perfect match: every preference and readiness check is shown before you spend a pip.</em></p>
+<p align="center"><em>A perfect match: Mochi's bio and story sit above every preference and readiness check, all shown before you spend a pip.</em></p>
 
 - **Good fit:** the visitor's must-have is met and avoided traits are absent — **$25** donation and **+4 Trust**.
 - **Perfect fit:** the bonus trait matches too — **$35** donation and **+6 Trust**.
 - **Matchmaker nook:** perfect fits add another **$10** and **+2 Trust**.
 - A declined or unsuccessful introduction still uses 1 pip, but the visitor stays for the rest of the day.
+- Curious about an animal before matching? The **Story** button in the selected animal's care tray opens their full shelter story, and the introduction preview keeps that story directly below their bio.
 
 ### Overnight and upgrades
 

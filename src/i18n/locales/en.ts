@@ -106,6 +106,8 @@ export const enUi = {
   'play.trayReady': 'Ready for adoption! Introduce them to a visitor.',
   'play.trayNotReady': 'Not ready yet. See what care is still open today.',
   'play.trayOutOfTime': "Out of time for today. End the day when you're ready.",
+  'play.storyButton': 'Story',
+  'play.storyButtonAria': "Read {name}'s story",
   'play.guideTitle': 'Getting started',
   'play.guideStepPick': 'Pick an animal',
   'play.guideStepCare': 'Care until they are Ready',
@@ -171,6 +173,9 @@ export const enUi = {
   'intro.animalReady': 'Ready for adoption',
   'intro.animalNotReady': 'Still needs care',
   'intro.about': 'About {name}',
+  'intro.story': "{name}'s story",
+  'story.kicker': 'A story from the shelter',
+  'story.title': "{name}'s story",
   'intro.wishesTitle': 'What {name} is hoping for',
   'intro.readyTitle': 'Ready for adoption?',
   'intro.speciesDetail': '{animal} is a {species}',
@@ -355,75 +360,99 @@ export const enContent = {
   animals: {
     biscuit: {
       bio: 'A gentle old soul with a honey-colored coat. Biscuit loves slow walks, soft blankets, and leaning his whole heart against your knees.',
+      story: 'Biscuit spent his first years as the morning greeter at a neighborhood bakery, walking his baker to work before the first loaves were out. When the bakery closed, he came to us with his favorite blanket and a plan to find a new person to lean on.',
     },
     mochi: {
       bio: "A quiet, shy cat who takes a little time to trust. Once Mochi does, you'll have a devoted shadow who purrs like a tiny engine.",
+      story: "Mochi grew up in a little bookshop, where he learned to greet customers from behind the poetry shelf once the shop grew quiet. He's hoping for a calm home with a sunny corner and someone who lets him set the pace.",
     },
     pepper: {
       bio: "A scruffy little terrier with a spark in his eye. Pepper is always ready for a game of fetch and has never met a puddle he didn't like.",
+      story: 'Pepper was born into a busy family and spent his days chasing swallows and inspecting every puddle in the garden. His family has just moved into an apartment, so he arrived with his ball and a long list of favorite games.',
     },
     luna: {
       bio: 'A calm, self-possessed cat who likes to observe from the highest shelf. Luna chooses her cuddles carefully — and they are worth the wait.',
+      story: 'Luna was the resident cat at a seaside guesthouse, where she inspected every room from the highest shelf and approved only the quietest guests. The guesthouse has closed its doors, and Luna is ready to supervise a calm home of her own.',
     },
     bijou: {
       bio: "A fluffy chatterbox who will tell you all about her day. Bijou adores laps, warm laundry, and being told she is the best cat in the world.",
+      story: 'Bijou was the welcome committee at a hair salon, greeting every client with a story and a fluffy lap. When the salon changed hands, she moved in with us and has been keeping the kennels well informed ever since.',
     },
     marcel: {
       bio: "A big, slow-moving sweetheart with a heart of gold. Marcel's favorite things are naps, snacks, and leaning gently against his favorite people.",
+      story: 'Marcel spent years walking the neighborhood mail route with his postal worker, greeting every front gate at a leisurely pace and pausing for a scratch behind the ears. Now retired from his rounds, he dreams of a quiet porch and a soft cushion for his naps.',
     },
     nala: {
       bio: 'A bright-eyed pup with a gentle spirit and a playful streak. Nala learns quickly, loves everyone she meets, and does a happy dance at dinnertime.',
+      story: 'Nala grew up in a lively house full of children and learned early that every dinner bell deserves a happy dance. Her family is moving abroad, so Nala hopes to find a new noisy table to gather around and a garden for her favorite ball.',
     },
     nougat: {
       bio: 'A little orange whirlwind with paws full of mischief. Nougat is playful, bold, and always the first to investigate a new toy.',
+      story: 'Nougat was the unofficial mascot of a neighborhood craft market, where he tested every cardboard box before it could become a display. With the season over, he is ready to put his inspecting talents to work in a home full of toys and room to zoom.',
     },
     pixel: {
       bio: 'A tiny Chihuahua with a big, cautious heart. Pixel is shy at first, but a warm lap and a little patience bring out his playful side.',
+      story: 'Pixel spent his first year in a quiet apartment with a retired piano teacher, learning the comfort of warm laps and familiar routines. When she moved to a smaller home, Pixel came to us with his favorite little sweater and a heart that just needs a little time.',
     },
     zaza: {
       bio: 'A clever cat with plenty to say and a soft spot for sunny windowsills. Zaza likes company on her own terms and makes every room feel lived in.',
+      story: 'Zaza used to live above a corner cafe, where she held court on the windowsill and commented on every passerby. The cafe has changed owners, so Zaza is looking for a new window, a new audience, and a home that appreciates a good conversation.',
     },
     rusty: {
       bio: "A cheerful, scruffy pup who has never met a stranger. Rusty loves to play, loves to talk, and believes every day deserves a celebration.",
+      story: 'Rusty was adopted from us as a pup and came back when his family moved overseas; he arrived wagging, already friends with everyone on the drive. He is searching for a lively home that enjoys long chats, games of fetch, and a daily reason to celebrate.',
     },
     charlie: {
       bio: "A mellow tabby with a playful twinkle in his eye. Charlie is gentle with everyone, chases toy mice with great dignity, and naps like it's an Olympic sport.",
+      story: 'Charlie grew up in the waiting room of a busy veterinary clinic, where he kept nervous pets company and chased toy mice between appointments. Now retired from his welcoming duties, he would love a peaceful home with a cozy lap and a respectable stash of toys.',
     },
     otis: {
       bio: 'A mellow apricot fluffball with a patient heart. Otis settles into any room with a sigh, keeps an eye on everyone he loves, and believes every quiet evening deserves a lap to lean against.',
+      story: 'Otis spent his early years as a reading buddy at a local primary school, curling up beside children as they found their confidence on the page. When the program moved to another campus, Otis came to us with his patient sigh and a wish for a quiet family to watch over.',
     },
     java: {
       bio: 'A glossy chocolate pup with a lot to say. Java greets the morning with a wag and a woof, loves long games in the yard, and will happily narrate every step of the day.',
+      story: 'Java was raised in a bustling cafe, where his family took him on long morning walks and let him help greet the regulars. They have just moved into a pet-free building, so Java is ready to narrate daily life for a new family with room for a good romp.',
     },
     pippin: {
       bio: 'A small spotted sweetheart with a shy first hello. Pippin peeks out from behind the nearest pair of legs, then blossoms into a playful little shadow once the toys come out.',
+      story: 'Pippin was the smallest pup in a lively litter of seven and learned to slip behind the nearest pair of legs for a quick breather. Now he is ready to step out of his hiding spot, especially when toys appear, with a patient family who lets him warm up at his own speed.',
     },
     tilly: {
       bio: 'A golden, floppy-eared cuddlebug who also knows exactly when she wants her own space. Tilly claims the softest blanket, leans in for a long hug, then curls up contentedly a few steps away.',
+      story: 'Tilly was raised by a very busy dog walker, so she learned to enjoy big group outings and then claim a quiet corner of her own afterward. She is hoping for a home that understands she has plenty of love to give and still likes a little space now and then.',
     },
     zephyr: {
       bio: 'A silver-coated adventurer with bright, curious eyes. Zéphyr loves a good romp and a brisk wander, then stretches out in a sunny spot to recharge on his own terms.',
+      story: 'Zephyr comes from a long line of farm dogs and spent his first spring exploring every hill on his family land. When the family moved into a small town flat, they knew he would be happier somewhere with room for brisk adventures, so he joined us ready for his next trail.',
     },
     nino: {
       bio: 'A soft caramel-and-cream pup with big, listening ears. Nino takes his time with new people, but a gentle voice and a patient hand bring out his sweet, steady heart.',
+      story: 'Nino spent his first months in a very quiet foster home, where he learned that gentle voices and patient hands are safe things to trust. He is ready for the next step with a family who will let him settle in slowly and discover his playful side.',
     },
     perle: {
       bio: 'A misty blue-grey cat as serene as a quiet morning. Perle finds the softest cushion, purrs like a tiny teacup, and is always ready to settle beside you.',
+      story: 'Perle was the beloved companion of a retired librarian, spending long afternoons together among the quiet stacks. When her person moved into a care home where cats were not allowed, Perle came to us with her soft purr and a hope for another peaceful reading companion.',
     },
     sushi: {
       bio: 'A dapper tuxedo cat with a playful streak and plenty of opinions. Sushi chases toy mice with style and tells you all about it afterwards.',
+      story: 'Sushi was found taking a very dignified nap in a sushi delivery crate, and the name stuck. He is still convinced every box is meant for him and is ready to bring his playful opinions to a home that enjoys a good conversation.',
     },
     moka: {
       bio: 'A rich coffee-brown cat with golden eyes and a quiet nature. Moka likes to watch the room from a safe perch before choosing a trusted friend for a slow blink.',
+      story: 'Moka was the quiet observer at a neighborhood coffee roastery, keeping watch from a high shelf while the morning rush swirled below. The roastery has moved to a bigger space, so Moka is looking for a calm window perch and a person who appreciates a slow, careful friendship.',
     },
     capucine: {
       bio: 'A cream cat with dove-grey patches and a gentle, self-possessed air. Capucine is happy to sit nearby, keeping her own company while offering quiet companionship.',
+      story: 'Capucine grew up in a house full of leafy plants and learned to weave between the pots like a small, elegant shadow. Her family is moving to a smaller apartment, so she is hoping for a calm home with plenty of sunny spots and company on her own terms.',
     },
     felix: {
       bio: 'A silver tabby with a rumbling purr and a running commentary. Félix supervises the house from the back of the sofa and chats softly about everything he sees.',
+      story: 'Félix used to be the night manager of a small bed-and-breakfast, inspecting every guest room and offering soft commentary from the back of the sofa. When the inn was sold, he came to us with a wealth of stories and a wish for a cozy home with someone to tell them to.',
     },
     loulou: {
       bio: 'A bright ginger-and-white whirlwind with paws made for pouncing. Loulou zooms after toys, then flops into your lap as if she had always belonged there.',
+      story: 'Loulou was the smallest kitten in a lively litter and made up for it by pouncing on every toy in sight. She is ready to bring her zoomies, her affectionate flops, and her big purr to a home that likes a little joyful chaos.',
     },
   },
   traits: {
@@ -691,6 +720,29 @@ export const enContent = {
       calm: 'They stay serene in a busy home and love a sunny spot.',
       chatty: 'They always have plenty to say.',
     },
+    storyOpeners: {
+      dog: [
+        'This pup came to us from a busy family home where there was always someone to play with and never quite enough quiet for a nap.',
+        'This pup grew up as the unofficial greeter at a neighborhood repair shop, welcoming every visitor with a wagging tail.',
+        'This pup was born in a lively foster home and has been learning about toys, treats, and cozy blankets ever since.',
+        'This pup spent the summer as a reading buddy at a local library, curling up beside anyone who needed a little courage.',
+        'This pup arrived with a favorite squeaky toy and a reputation for turning every ordinary walk into an expedition.',
+      ],
+      cat: [
+        'This cat came to us from a quiet bookshop, where the best seat was always the one beside the poetry shelf.',
+        'This cat grew up in a busy family kitchen and still believes every counter is worth inspecting from a safe distance.',
+        'This cat was the resident sunbeam inspector at a neighborhood bakery, testing every warm corner before the doors opened.',
+        'This cat arrived from a foster home that specialized in long naps, gentle routines, and window watching.',
+        'This cat spent the first chapter of life in a lively shared house and learned to greet each new day on their own terms.',
+      ],
+    },
+    storyWishes: [
+      "Now they're hoping for a patient home with a cozy corner to call their own and people who enjoy a slow, steady friendship.",
+      "They're ready for a new chapter with someone who likes quiet mornings, gentle routines, and plenty of time to get acquainted.",
+      "Now they're looking for a home with room to play, a soft place to rest, and someone who lets trust grow at its own pace.",
+      "They're hoping to find a warm household with a steady rhythm, a few favorite toys, and a lap or sunny spot waiting just for them.",
+      "Now they're dreaming of a family who will celebrate the small things and give them the time and space to feel completely at home.",
+    ],
   },
 };
 

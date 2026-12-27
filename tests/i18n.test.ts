@@ -19,6 +19,8 @@ import {
   GENERATED_ENDLESS_NOTE_COUNT,
   GENERATED_HOME_COUNT,
   GENERATED_QUOTE_COUNT,
+  GENERATED_STORY_OPENER_COUNT,
+  GENERATED_STORY_WISH_COUNT,
   LETTER_TEMPLATE_COUNT,
   TRAITS,
   UPGRADES,
@@ -105,13 +107,37 @@ describe('dictionary parity', () => {
       expect(content.letters.cat).toHaveLength(LETTER_TEMPLATE_COUNT);
       expect(content.generated.animalIntro.dog.length).toBeGreaterThanOrEqual(3);
       expect(content.generated.animalIntro.cat.length).toBeGreaterThanOrEqual(3);
+      expect(content.generated.storyOpeners.dog).toHaveLength(GENERATED_STORY_OPENER_COUNT);
+      expect(content.generated.storyOpeners.cat).toHaveLength(GENERATED_STORY_OPENER_COUNT);
+      expect(content.generated.storyWishes).toHaveLength(GENERATED_STORY_WISH_COUNT);
       for (const species of ['dog', 'cat'] as const) {
         for (const letter of content.letters[species]) expect(letter).toContain('{animal}');
         for (const intro of content.generated.animalIntro[species]) expect(intro.length).toBeGreaterThan(10);
+        for (const opener of content.generated.storyOpeners[species]) expect(opener.length).toBeGreaterThan(30);
       }
+      for (const wish of content.generated.storyWishes) expect(wish.length).toBeGreaterThan(30);
       for (const home of content.generated.homes) expect(home.length).toBeGreaterThan(5);
       for (const quote of content.generated.quotes) expect(quote.length).toBeGreaterThan(5);
     }
+  });
+
+  it('gives every animal a distinct bilingual story alongside its bio', () => {
+    const enStories = new Set<string>();
+    const frStories = new Set<string>();
+    for (const animal of ANIMALS) {
+      const id = animal.id as keyof ContentMessages['animals'];
+      const en = EN_CONTENT.animals[id];
+      const fr = FR_CONTENT.animals[id];
+      expect(en.story.trim().length, `EN ${id}`).toBeGreaterThan(80);
+      expect(fr.story.trim().length, `FR ${id}`).toBeGreaterThan(80);
+      expect(en.story, `EN ${id} story repeats bio`).not.toBe(en.bio);
+      expect(fr.story, `FR ${id} story repeats bio`).not.toBe(fr.bio);
+      expect(en.story).not.toBe(fr.story);
+      enStories.add(en.story);
+      frStories.add(fr.story);
+    }
+    expect(enStories.size).toBe(ANIMALS.length);
+    expect(frStories.size).toBe(ANIMALS.length);
   });
 
   it('French and English content really are different (French is translated, not copied)', () => {
@@ -119,6 +145,8 @@ describe('dictionary parity', () => {
       const id = animal.id as keyof ContentMessages['animals'];
       expect(FR_CONTENT.animals[id].bio).not.toBe(EN_CONTENT.animals[id].bio);
       expect(FR_CONTENT.animals[id].bio.length).toBeGreaterThan(20);
+      expect(FR_CONTENT.animals[id].story).not.toBe(EN_CONTENT.animals[id].story);
+      expect(FR_CONTENT.animals[id].story.length).toBeGreaterThan(80);
     }
     for (const visitor of VISITORS) {
       const id = visitor.id as keyof ContentMessages['visitors'];

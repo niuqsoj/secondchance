@@ -22,6 +22,7 @@ import {
   NEED_ICONS,
   NEED_LABEL_KEYS,
   animalBio,
+  animalStory,
   diaryEntry,
   fitLabel,
   icon,
@@ -398,10 +399,16 @@ function renderIntro(vm: ViewModel, modal: Extract<ModalState, { type: 'intro' }
     </div>`;
 
   const bio = `
-    <p class="intro-bio">
-      <span class="intro-bio__label">${icon('paw')}<span>${t('intro.about', { name: animal.name })}</span></span>
-      <span class="intro-bio__text">${escapeHtml(animalBio(animal))}</span>
-    </p>`;
+    <div class="intro-stories">
+      <p class="intro-bio">
+        <span class="intro-bio__label">${icon('paw')}<span>${t('intro.about', { name: animal.name })}</span></span>
+        <span class="intro-bio__text">${escapeHtml(animalBio(animal))}</span>
+      </p>
+      <p class="intro-bio intro-bio--story">
+        <span class="intro-bio__label">${icon('book')}<span>${t('intro.story', { name: animal.name })}</span></span>
+        <span class="intro-bio__text">${escapeHtml(animalStory(animal))}</span>
+      </p>
+    </div>`;
 
   const checks = `
     <div class="intro-checks">
@@ -504,6 +511,41 @@ function renderIntro(vm: ViewModel, modal: Extract<ModalState, { type: 'intro' }
     <footer class="modal-foot">${footer}</footer>`;
 
   return modalFrame('intro', 'lg', true, content);
+}
+
+/* ------------------------------------------------------------------ */
+/* Animal story                                                        */
+/* ------------------------------------------------------------------ */
+
+function renderStory(vm: ViewModel, modal: Extract<ModalState, { type: 'story' }>): string {
+  const game = vm.ui.game;
+  const animal = game ? findAnimal(game, modal.animalUid) : undefined;
+  if (!animal) return '';
+  const meta = [speciesName(animal.species), ...animal.traits.map((trait) => traitLabel(trait))].join(' · ');
+  const content = `
+    ${modalHeader({
+      eyebrow: t('story.kicker'),
+      title: t('story.title', { name: animal.name }),
+      iconName: 'book',
+      dismissible: true,
+    })}
+    <div class="modal-body story-body">
+      <div class="story-profile">
+        <div class="story-profile__art">
+          ${petPortrait({ species: animal.species, look: animal.look })}
+        </div>
+        <div class="story-profile__copy">
+          <p class="story-profile__meta">${meta}</p>
+          <p class="story-text">${escapeHtml(animalStory(animal))}</p>
+        </div>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <button type="button" class="btn btn--primary btn--wide" data-action="modal-close" data-autofocus data-focus-key="story-back">
+        ${icon('arrowLeft')}<span>${t('intro.afterBack')}</span>
+      </button>
+    </footer>`;
+  return modalFrame('story', 'md', true, content);
 }
 
 /* ------------------------------------------------------------------ */
@@ -855,6 +897,8 @@ export function renderModal(vm: ViewModel): string {
       return renderIntro(vm, modal);
     case 'adoption':
       return renderAdoption(vm, modal);
+    case 'story':
+      return renderStory(vm, modal);
     case 'shop':
       return renderShop(vm);
     case 'settings':

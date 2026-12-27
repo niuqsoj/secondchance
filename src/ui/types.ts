@@ -21,7 +21,8 @@ export type ModalState =
       animalUid: string;
       failure?: { evaluation: IntroEvaluation };
     }
-  | { type: 'adoption'; record: AdoptionRecord };
+  | { type: 'adoption'; record: AdoptionRecord }
+  | { type: 'story'; animalUid: string };
 
 export type ActiveModal =
   | ModalState

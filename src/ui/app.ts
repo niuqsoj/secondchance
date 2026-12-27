@@ -259,6 +259,8 @@ export class App {
         return `intro:${modal.visitorUid}:${modal.animalUid}:${modal.failure ? 'failed' : 'fresh'}`;
       case 'adoption':
         return `adoption:${modal.record.animalUid}:${modal.record.day}`;
+      case 'story':
+        return `story:${modal.animalUid}`;
       default:
         return modal.type;
     }
@@ -368,7 +370,8 @@ export class App {
       current !== null &&
       current.type !== 'confirm' &&
       current.type !== 'intro' &&
-      current.type !== 'adoption';
+      current.type !== 'adoption' &&
+      current.type !== 'story';
     if (!keepOpener) {
       this.ui.modalOpener = openerKey ?? this.activeFocusKey();
     }
@@ -836,6 +839,13 @@ export class App {
         const modalName = actionElement.dataset.modal;
         if (modalName === 'settings' || modalName === 'help' || modalName === 'shop' || modalName === 'menu') {
           this.openModal({ type: modalName }, actionElement.dataset.focusKey);
+        }
+        break;
+      }
+      case 'open-story': {
+        const animalUid = actionElement.dataset.animalUid;
+        if (animalUid && this.ui.game && findAnimal(this.ui.game, animalUid)) {
+          this.openModal({ type: 'story', animalUid }, actionElement.dataset.focusKey);
         }
         break;
       }

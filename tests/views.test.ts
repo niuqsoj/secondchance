@@ -7,13 +7,14 @@ import {
   findAnimal,
   performCare,
 } from '../src/game/engine';
-import type { AdoptionRecord, GameState, IntroEvaluation } from '../src/game/types';
-import { setLocale } from '../src/i18n';
+import type { AdoptionRecord, AnimalState, GameState, IntroEvaluation } from '../src/game/types';
+import { escapeHtml, setLocale } from '../src/i18n';
 import { DEFAULT_PROGRESS, DEFAULT_SETTINGS, type Progress, type Settings } from '../src/storage';
 import { renderResults } from '../src/ui/results-view';
 import { renderGame } from '../src/ui/game-view';
 import { renderTitle } from '../src/ui/title-view';
 import { renderModal } from '../src/ui/modal-views';
+import { animalStory } from '../src/ui/helpers';
 import type { ActiveModal, UIState, ViewModel } from '../src/ui/types';
 
 afterEach(() => setLocale('en'));
@@ -95,7 +96,7 @@ function sampleAdoption(index: number): AdoptionRecord {
   };
 }
 
-const KEY_LEAK = /\b(?:common|title|play|intro|adopted|briefing|recap|shop|settings|help|menu|results|toast|hud|animal|care|visitor|need|confirm|brand|meta)\.[a-zA-Z][a-zA-Z.]+/;
+const KEY_LEAK = /\b(?:common|title|play|intro|adopted|briefing|recap|shop|settings|help|menu|results|toast|hud|animal|care|visitor|need|confirm|brand|meta|story)\.[a-zA-Z][a-zA-Z.]+/;
 const PLACEHOLDER = /\{[a-zA-Z]+\}/;
 
 function expectClean(markup: string, label: string): void {
@@ -167,6 +168,27 @@ describe('game view', () => {
       expect(html).toMatch(/class="ready-stamp"[^>]*>.*?(Ready!|Prêt[\s\u00A0]?!)/s);
       expect(html).toContain(locale === 'en' ? 'Ready for adoption!' : 'Prêt pour l’adoption');
     }
+  });
+
+  it('puts a story button in the selected animal tray only when an animal is selected', () => {
+    const game = played();
+    for (const locale of ['en', 'fr'] as const) {
+      const vm = viewModel(makeUi({ game, selectedUid: 'biscuit' }), { locale });
+      const html = renderGame(vm);
+      expectClean(html, `game-story-${locale}`);
+      expect(html).toContain('data-action="open-story"');
+      expect(html).toContain('data-animal-uid="biscuit"');
+      expect(html).toContain('data-focus-key="story-biscuit"');
+      expect(html).toContain('aria-haspopup="dialog"');
+      expect(html).toContain(locale === 'en' ? 'Read Biscuit&#39;s story' : 'Lire l’histoire de Biscuit');
+      expect(html).toContain(locale === 'en' ? '>Story</span>' : '>Histoire</span>');
+
+      const mochi = renderGame(viewModel(makeUi({ game, selectedUid: 'mochi' }), { locale }));
+      expect(mochi).toContain('data-focus-key="story-mochi"');
+      expect(mochi).not.toContain('data-focus-key="story-biscuit"');
+    }
+    const empty = renderGame(viewModel(makeUi({ game: { ...inPlay(), animals: [] }, selectedUid: null })));
+    expect(empty).not.toContain('data-action="open-story"');
   });
 
   it('shows used care as done and prevents repeated use visually', () => {
@@ -247,6 +269,10 @@ describe('modal views', () => {
       expect(html).toContain(locale === 'en' ? '+6 trust' : '+6 confiance');
       expect(html).toContain(locale === 'en' ? 'About Biscuit' : 'À propos de Biscuit');
       expect(html).toContain(locale === 'en' ? 'A gentle old soul' : 'Un vieux sage tout doux');
+      expect(html).toContain(locale === 'en' ? "Biscuit's story" : 'L’histoire de Biscuit');
+      expect(html).toContain(locale === 'en' ? 'morning greeter at a neighborhood bakery' : 'mascotte d’une boulangerie de quartier');
+      // The authored story sits after the existing bio, never replacing it.
+      expect(html.indexOf('intro-bio--story')).toBeGreaterThan(html.indexOf('intro-bio"'));
     }
   });
 
@@ -305,6 +331,64 @@ describe('modal views', () => {
     expect(html).toContain('Ce sera pour une autre fois');
     expect(html).toContain('Retour au refuge');
     expect(html).toContain('data-autofocus');
+  });
+
+  it('renders the selected animal story in a dismissible modal for static and generated animals', () => {
+    const game = played();
+    for (const locale of ['en', 'fr'] as const) {
+      const modal: ActiveModal = { type: 'story', animalUid: 'biscuit' };
+      const html = renderModal(
+        viewModel(makeUi({ game, selectedUid: 'biscuit', modal }), { locale, activeModal: modal }),
+      );
+      expectClean(html, `story-${locale}`);
+      expect(html).toContain('modal-card--story');
+      expect(html).toContain('role="dialog"');
+      expect(html).toContain('aria-modal="true"');
+      expect(html).toContain(locale === 'en' ? "Biscuit's story" : 'L’histoire de Biscuit');
+      expect(html).toContain(locale === 'en' ? 'morning greeter at a neighborhood bakery' : 'mascotte d’une boulangerie de quartier');
+      expect(html).toContain('data-action="modal-backdrop"');
+      expect(html).toMatch(/data-action="modal-close" data-autofocus data-focus-key="story-back"/);
+    }
+
+    const generated = structuredClone(game);
+    generated.animals[0].defId = null;
+    generated.animals[0].uid = 'ga-story-42';
+    for (const locale of ['en', 'fr'] as const) {
+      setLocale(locale);
+      const expected = escapeHtml(animalStory(generated.animals[0]));
+      const modal: ActiveModal = { type: 'story', animalUid: 'ga-story-42' };
+      const html = renderModal(
+        viewModel(makeUi({ game: generated, selectedUid: 'ga-story-42', modal }), { locale, activeModal: modal }),
+      );
+      expectClean(html, `story-generated-${locale}`);
+      expect(html).toContain(expected);
+    }
+  });
+
+  it('keeps generated Endless stories stable across renders and locale switches', () => {
+    const animal: AnimalState = {
+      uid: 'ga-story-7',
+      defId: null,
+      name: 'Story Test',
+      species: 'dog',
+      traits: ['gentle', 'playful'],
+      look: 0,
+      stats: { belly: 50, spirits: 60, clean: 50, health: 60 },
+      careUsed: [],
+    };
+    setLocale('en');
+    const en = animalStory(animal);
+    expect(animalStory(animal)).toBe(en);
+    setLocale('fr');
+    const fr = animalStory(animal);
+    expect(fr).not.toBe(en);
+    expect(en.length).toBeGreaterThan(120);
+    expect(fr.length).toBeGreaterThan(120);
+
+    setLocale('en');
+    expect(animalStory({ ...animal, defId: 'biscuit', uid: 'biscuit' })).toContain('morning greeter at a neighborhood bakery');
+    setLocale('fr');
+    expect(animalStory({ ...animal, defId: 'biscuit', uid: 'biscuit' })).toContain('mascotte d’une boulangerie de quartier');
   });
 
   it('renders the adoption celebration, shop, help, settings, menu, and confirmations', () => {

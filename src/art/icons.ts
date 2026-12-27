@@ -18,7 +18,8 @@ export type ExtraIconName =
   | 'settings'
   | 'bed'
   | 'trash'
-  | 'dots';
+  | 'dots'
+  | 'book';
 
 export type IconName = GameIconName | ExtraIconName;
 
@@ -76,6 +77,7 @@ const ICONS: Record<IconName, string> = {
     '<path d="M4 7h8M17 7h3M4 12h3M12 12h8M4 17h10M19 17h1"/><circle cx="14.5" cy="7" r="2.2"/><circle cx="9.5" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/>',
   trash: '<path d="M4.4 7h15.2M9.2 7V4.6h5.6V7M6.4 7l.9 12.4h9.4L17.6 7M10 10.8v5.2M14 10.8v5.2"/>',
   dots: '<circle cx="5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+  book: '<path d="M12 6.7C10.3 5.4 8 4.9 4 5.2v12.5c4-.3 6.3.2 8 1.5 1.7-1.3 4-1.8 8-1.5V5.2c-4-.3-6.3.2-8 1.5Z"/><path d="M12 6.7v12.5"/>',
 };
 
 export function icon(name: IconName, className = ''): string {

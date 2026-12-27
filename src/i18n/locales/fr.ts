@@ -108,6 +108,8 @@ export const frUi: Record<UiKey, string> = {
   'play.trayReady': 'Prêt pour l’adoption\u00A0! Présentez cet animal à un visiteur.',
   'play.trayNotReady': 'Pas encore prêt. Regardez les soins encore disponibles aujourd’hui.',
   'play.trayOutOfTime': 'Plus de temps aujourd’hui. Terminez la journée quand vous voulez.',
+  'play.storyButton': 'Histoire',
+  'play.storyButtonAria': 'Lire l’histoire de {name}',
   'play.guideTitle': 'Premiers pas',
   'play.guideStepPick': 'Choisissez un animal',
   'play.guideStepCare': 'Rendez cet animal prêt pour l’adoption',
@@ -173,6 +175,9 @@ export const frUi: Record<UiKey, string> = {
   'intro.animalReady': 'Prêt pour l’adoption',
   'intro.animalNotReady': 'Encore besoin de soins',
   'intro.about': 'À propos de {name}',
+  'intro.story': 'L’histoire de {name}',
+  'story.kicker': 'Une histoire du refuge',
+  'story.title': 'L’histoire de {name}',
   'intro.wishesTitle': 'Ce que {name} recherche',
   'intro.readyTitle': 'Prêt pour l’adoption\u00A0?',
   'intro.speciesDetail': '{animal} est un {species}',
@@ -372,75 +377,99 @@ export const frContent: ContentMessages = {
   animals: {
     biscuit: {
       bio: 'Un vieux sage tout doux au pelage couleur de miel. Biscuit adore les promenades tranquilles, les plaids moelleux et poser sa tête contre vos genoux.',
+      story: 'Biscuit a passé ses premières années comme mascotte d’une boulangerie de quartier, accompagnant son boulanger à l’aube et saluant chaque habitué. Quand la boutique a fermé, il est arrivé au refuge avec son plaid préféré et l’envie de trouver de nouvelles épaules sur lesquelles se pencher.',
     },
     mochi: {
       bio: 'Un chat discret et timide, qui a besoin d’un peu de temps pour faire confiance. Une fois rassuré, Mochi devient une ombre affectueuse au ronronnement de petit moteur.',
+      story: 'Mochi a grandi dans une petite librairie, où il apprenait à saluer les clients depuis l’étagère de poésie dès que la boutique redevenait calme. Il rêve maintenant d’un foyer paisible, avec un coin ensoleillé et quelqu’un qui respecte son rythme.',
     },
     pepper: {
       bio: 'Un petit terrier ébouriffé avec une étincelle dans le regard. Pepper est toujours partant pour une partie de balle et n’a jamais rencontré de flaque qui ne lui plaise pas.',
+      story: 'Pepper est né dans une famille très occupée et passait ses journées à courir après les hirondelles et à inspecter chaque flaque du jardin. Sa famille vient d’emménager en appartement, alors il est arrivé chez nous avec sa balle et une longue liste de jeux préférés.',
     },
     luna: {
       bio: 'Une chatte calme et sûre d’elle, qui aime observer depuis le haut de l’étagère. Luna choisit ses câlins avec soin — et ils valent la patience.',
+      story: 'Luna était la chatte attitrée d’une maison d’hôtes en bord de mer, où elle inspectait chaque chambre depuis l’étagère la plus haute et n’approuvait que les invités les plus discrets. La maison d’hôtes a fermé ses portes, et Luna cherche désormais un foyer tranquille à surveiller.',
     },
     bijou: {
       bio: 'Une boule de poils bavarde qui vous racontera sa journée en détail. Bijou adore les genoux, le linge chaud et qu’on lui répète qu’elle est le meilleur chat du monde.',
+      story: 'Bijou était le comité d’accueil d’un salon de coiffure, où elle souhaitait la bienvenue à chaque cliente avec une histoire et un giron tout doux. Quand le salon a changé de propriétaire, elle a emménagé au refuge et tient depuis tout le monde au courant de sa journée.',
     },
     marcel: {
       bio: 'Un grand tendre au pas paisible et au cœur d’or. Marcel aime par-dessus tout les siestes, les petites gourmandises et se blottir doucement contre ceux qu’il aime.',
+      story: 'Marcel a longtemps accompagné son facteur dans les rues du quartier, saluant chaque portail à son rythme et s’arrêtant volontiers pour une caresse. Aujourd’hui retraité de sa tournée, il rêve d’un porche tranquille et d’un coussin moelleux pour ses siestes.',
     },
     nala: {
       bio: 'Une chienne aux yeux brillants, à l’esprit doux et à la patte espiègle. Nala apprend vite, aime tout le monde et fait une petite danse de la joie à l’heure du repas.',
+      story: 'Nala a grandi dans une maison pleine d’enfants et a très vite compris que chaque cloche de repas méritait une petite danse de la joie. Sa famille part s’installer à l’étranger, alors Nala espère trouver une nouvelle tablée bruyante et un jardin pour sa balle préférée.',
     },
     nougat: {
       bio: 'Un petit tourbillon orange aux pattes pleines de malice. Nougat est joueur, intrépide et toujours le premier à inspecter un nouveau jouet.',
+      story: 'Nougat était la mascotte officieuse d’un marché artisanal, où il testait chaque boîte en carton avant qu’elle ne serve de présentoir. La saison terminée, il est prêt à mettre ses talents d’inspecteur au service d’un foyer plein de jouets et d’espace pour galoper.',
     },
     pixel: {
       bio: 'Un minuscule chihuahua au grand cœur prudent. Pixel est timide au début, mais un genou chaud et un peu de patience révèlent son côté joueur.',
+      story: 'Pixel a passé sa première année dans un appartement paisible auprès d’une professeure de piano à la retraite, apprenant le réconfort des genoux chauds et des habitudes rassurantes. Quand elle a déménagé dans un logement plus petit, Pixel est arrivé chez nous avec son petit pull préféré et un cœur qui a juste besoin d’un peu de temps.',
     },
     zaza: {
       bio: 'Une chatte maligne qui a plein de choses à dire et un faible pour les rebords de fenêtre ensoleillés. Zaza aime la compagnie à sa façon et remplit chaque pièce de vie.',
+      story: 'Zaza vivait au-dessus d’un café de quartier, où elle tenait salon sur le rebord de la fenêtre et commentait le passage de chaque piéton. Le café a changé de gérant, alors Zaza cherche une nouvelle fenêtre, un nouveau public et un foyer qui aime la conversation.',
     },
     rusty: {
       bio: 'Un chien ébouriffé et joyeux qui n’a jamais rencontré d’inconnu. Rusty aime jouer, aime parler et pense que chaque journée mérite d’être fêtée.',
+      story: 'Rusty a été adopté au refuge quand il était chiot, puis confié à nouveau à nos soins lorsque sa famille s’est expatriée ; il est revenu en remuant la queue, déjà ami avec tout le monde sur le trajet. Il cherche aujourd’hui un foyer animé qui aime les longues discussions, les parties de balle et les petites fêtes du quotidien.',
     },
     charlie: {
       bio: 'Un chat tigré débonnaire avec une étincelle malicieuse dans le regard. Charlie est doux avec tout le monde, chasse les souris en peluche avec la plus grande dignité et fait la sieste comme un sport de haut niveau.',
+      story: 'Charlie a grandi dans la salle d’attente d’une clinique vétérinaire, où il tenait compagnie aux animaux inquiets et poursuivait les souris en peluche entre deux rendez-vous. Aujourd’hui retraité de son rôle d’hôte, il aimerait un foyer paisible avec un giron douillet et une belle réserve de jouets.',
     },
     otis: {
       bio: 'Une boule de poils abricot au cœur patient. Otis s’installe dans n’importe quelle pièce avec un grand soupir, veille sur ceux qu’il aime et pense que chaque soirée tranquille mérite un genou où poser sa tête.',
+      story: 'Otis a passé ses premières années comme compagnon de lecture dans une école primaire, blotti auprès des enfants qui prenaient confiance page après page. Quand le programme s’est déplacé vers une autre école, Otis est arrivé chez nous avec son grand soupir patient et l’envie de veiller sur une famille tranquille.',
     },
     java: {
       bio: 'Un chiot chocolat au poil brillant et à la langue bien pendue. Java salue le matin d’un jappement joyeux, adore les longues parties dans la cour et raconte volontiers chaque instant de la journée.',
+      story: 'Java a grandi dans un café animé, où sa famille l’emmenait en longue promenade matinale et le laissait « aider » à accueillir les habitués. Elle vient d’emménager dans un immeuble sans animaux, alors Java est prêt à raconter le quotidien d’une nouvelle famille qui aura de la place pour de bonnes parties.',
     },
     pippin: {
       bio: 'Une petite boule de poils tachetée, timide au premier regard. Pippin se cache derrière la première paire de jambes venue, puis devient une petite ombre espiègle dès que les jouets apparaissent.',
+      story: 'Pippin était le plus petit d’une portée espiègle de sept chiots et avait appris à se glisser derrière la première paire de jambes venue pour souffler un peu. Il est maintenant prêt à sortir de sa cachette, surtout quand les jouets apparaissent, auprès d’une famille patiente qui le laissera s’ouvrir à son rythme.',
     },
     tilly: {
       bio: 'Une tendre louloute dorée aux oreilles tombantes, qui sait aussi réclamer son petit coin à elle. Tilly s’approprie le plaid le plus doux, vient chercher un long câlin, puis s’endort tranquillement à quelques pas.',
+      story: 'Tilly a été élevée par une promeneuse de chiens très occupée : elle a appris à profiter des grandes sorties en groupe, puis à réclamer son petit coin bien à elle. Elle rêve d’un foyer qui comprend qu’elle a énormément d’amour à donner tout en appréciant un peu d’espace.',
     },
     zephyr: {
       bio: 'Un aventurier au pelage argenté et aux yeux vifs et curieux. Zéphyr adore se dépenser et partir explorer, puis s’allonge au soleil pour recharger ses batteries à sa façon.',
+      story: 'Zéphyr vient d’une longue lignée de chiens de ferme et a passé son premier printemps à explorer chaque colline du domaine familial. Quand la famille s’est installée dans un petit appartement en ville, elle a préféré lui trouver un foyer avec de l’espace pour ses grandes balades, et Zéphyr est arrivé prêt pour sa prochaine aventure.',
     },
     nino: {
       bio: 'Un doux chiot caramel et crème aux grandes oreilles attentives. Nino prend son temps avec les inconnus, mais une voix douce et une main patiente révèlent son petit cœur tendre et fidèle.',
+      story: 'Nino a passé ses premiers mois dans une famille d’accueil très calme, où il a appris que les voix douces et les mains patientes inspiraient confiance. Il est prêt à franchir une nouvelle étape auprès d’une famille qui le laissera s’installer doucement et découvrir son côté joueur.',
     },
     perle: {
       bio: 'Une chatte bleu-gris brume, paisible comme un matin calme. Perle trouve toujours le coussin le plus moelleux, ronronne comme une petite théière et vient volontiers se blottir contre vous.',
+      story: 'Perle était la compagne d’une bibliothécaire à la retraite, avec qui elle passait de longs après-midi parmi les livres silencieux. Quand sa compagne est entrée en maison de retraite, où les chats n’étaient pas acceptés, Perle est arrivée au refuge avec son ronronnement doux et l’espoir de trouver une nouvelle âme lectrice.',
     },
     sushi: {
       bio: 'Un élégant chat noir et blanc, espiègle et plein d’idées. Sushi poursuit les souris en peluche avec style, puis vient tout vous raconter.',
+      story: 'Sushi a été trouvé en train de faire une sieste très digne dans une caisse de livraison de sushis, et le nom lui est resté. Il reste convaincu que chaque boîte est faite pour lui et cherche un foyer qui apprécie les conversations animées.',
     },
     moka: {
       bio: 'Un chat brun café aux yeux dorés et au tempérament discret. Moka observe la pièce depuis un perchoir sûr avant de choisir une personne de confiance pour un lent clignement des yeux.',
+      story: 'Moka était l’observateur discret d’une petite torréfaction de quartier, posté sur une étagère en hauteur pendant que l’effervescence du matin tourbillonnait en bas. La torréfaction s’est installée dans des locaux plus grands, et Moka cherche maintenant un perchoir tranquille près d’une fenêtre, avec une personne qui saura apprivoiser sa douce timidité.',
     },
     capucine: {
       bio: 'Une chatte crème aux taches gris tourterelle, douce et sûre d’elle. Capucine aime rester à proximité, seule dans son coin mais toujours de bonne compagnie.',
+      story: 'Capucine a grandi dans une maison pleine de plantes vertes et se faufilait entre les pots comme une petite ombre élégante. Sa famille déménage dans un appartement plus petit, alors Capucine espère un foyer calme, avec des coins ensoleillés et de la compagnie à sa façon.',
     },
     felix: {
       bio: 'Un chat tigré argenté au ronronnement sonore et au commentaire permanent. Félix surveille la maison depuis le dossier du canapé et bavarde doucement sur tout ce qu’il voit.',
+      story: 'Félix était le veilleur de nuit d’une petite chambre d’hôtes, où il inspectait chaque chambre et commentait doucement la journée depuis le dossier du canapé. Quand l’auberge a été vendue, il est arrivé chez nous avec une réserve d’histoires et l’envie de trouver un foyer douillet à qui les raconter.',
     },
     loulou: {
       bio: 'Un tourbillon roux et blanc aux pattes faites pour bondir. Loulou file après les jouets, puis s’affale sur vos genoux comme si elle avait toujours été là.',
+      story: 'Loulou était la plus petite chatonne d’une portée très vive et compensait en bondissant sur tous les jouets à portée de patte. Elle est prête à apporter ses courses folles, ses câlins renversés et son grand ronronnement à un foyer qui aime un peu de joyeux désordre.',
     },
   },
   traits: {
@@ -736,5 +765,28 @@ export const frContent: ContentMessages = {
       calm: 'Il reste serein dans une maison animée et adore les coins ensoleillés.',
       chatty: 'Il a toujours plein de choses à raconter.',
     },
+    storyOpeners: {
+      dog: [
+        'Ce chien est arrivé d’une maison animée où il y avait toujours quelqu’un pour jouer et jamais assez de calme pour faire la sieste.',
+        'Ce chien a grandi comme mascotte officieuse d’un atelier de quartier, où chaque visiteur avait droit à un accueil tout joyeux.',
+        'Ce chien est né dans une famille d’accueil pleine de vie et découvre depuis les jouets, les friandises et les plaids moelleux.',
+        'Ce chien a passé l’été comme compagnon de lecture dans une bibliothèque de quartier, blotti auprès de ceux qui avaient besoin d’un peu de courage.',
+        'Ce chien est arrivé avec son jouet préféré et une réputation de promeneur infatigable, toujours prêt à transformer la moindre sortie en expédition.',
+      ],
+      cat: [
+        'Ce chat vient d’une petite librairie tranquille, où la meilleure place était toujours celle près de l’étagère de poésie.',
+        'Ce chat a grandi dans une cuisine familiale bien vivante et reste convaincu que chaque plan de travail mérite une inspection attentive.',
+        'Ce chat était l’inspecteur officiel des coins ensoleillés d’une boulangerie de quartier, testant chaque place chaude avant l’ouverture.',
+        'Ce chat arrive d’une famille d’accueil où l’on aimait les longues siestes, les habitudes douces et la contemplation des fenêtres.',
+        'Ce chat a passé son premier chapitre dans une grande maison partagée et a appris à saluer chaque nouvelle journée selon son humeur.',
+      ],
+    },
+    storyWishes: [
+      'Aujourd’hui, il espère un foyer patient, avec un coin douillet bien à lui et des gens qui aiment les amitiés qui prennent leur temps.',
+      'Il est prêt pour un nouveau chapitre auprès de quelqu’un qui aime les matins calmes, les routines douces et le temps de faire connaissance.',
+      'Il cherche maintenant un foyer où il y a de la place pour jouer, un endroit moelleux pour se reposer et quelqu’un qui laisse la confiance grandir à son rythme.',
+      'Il rêve d’une maison chaleureuse au rythme régulier, avec quelques jouets préférés et un genou ou un coin de soleil qui l’attend.',
+      'Il espère une famille qui saura célébrer les petites choses et lui laisser le temps et l’espace de se sentir pleinement chez soi.',
+    ],
   },
 };

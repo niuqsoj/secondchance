@@ -486,6 +486,60 @@ test.describe('core rescue loop', () => {
     expect(errors.filter((error) => !error.includes('favicon'))).toEqual([]);
   });
 
+  test('opens the selected animal story from the tray and keeps it below the bio in the intro', async ({ page }) => {
+    const errors = collectErrors(page);
+    await openApp(page);
+    await startCampaign(page);
+
+    const biscuitStory = page.locator('[data-focus-key="story-biscuit"]');
+    await expect(biscuitStory).toBeVisible();
+    await expect(biscuitStory).toHaveAccessibleName("Read Biscuit's story");
+    await biscuitStory.focus();
+    await page.keyboard.press('Enter');
+
+    const storyModal = page.locator('.modal-card--story');
+    await expect(storyModal).toBeVisible();
+    await expect(storyModal.locator('.modal-title')).toHaveText("Biscuit's story");
+    await expect(storyModal.locator('.story-text')).toContainText('morning greeter at a neighborhood bakery');
+    await expect(storyModal.locator('[data-focus-key="story-back"]')).toBeFocused();
+
+    for (let index = 0; index < 3; index += 1) {
+      await page.keyboard.press('Tab');
+      const inside = await page.evaluate(() => Boolean(document.activeElement?.closest('#modal-root')));
+      expect(inside).toBe(true);
+    }
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.modal-card')).toHaveCount(0);
+    await expect(biscuitStory).toBeFocused();
+
+    await selectAnimal(page, 'Mochi');
+    const mochiStory = page.locator('[data-focus-key="story-mochi"]');
+    await expect(mochiStory).toBeVisible();
+    await expect(mochiStory).toHaveAccessibleName("Read Mochi's story");
+    await mochiStory.click();
+    await expect(storyModal.locator('.modal-title')).toHaveText("Mochi's story");
+    await expect(storyModal.locator('.story-text')).toContainText('little bookshop');
+    await storyModal.locator('[data-focus-key="story-back"]').click();
+    await expect(page.locator('.modal-card')).toHaveCount(0);
+    await expect(mochiStory).toBeFocused();
+
+    // The introduction preview keeps the original bio and places the story below it.
+    await visitorCard(page, 'Maya').locator('[data-action="open-intro"]').click();
+    const intro = page.locator('.modal-card--intro');
+    await expect(intro).toBeVisible();
+    await expect(intro.locator('.intro-bio').first()).toContainText('quiet, shy cat');
+    await expect(intro.locator('.intro-bio--story')).toContainText('little bookshop');
+    const blocks = await intro
+      .locator('.intro-stories .intro-bio')
+      .evaluateAll((items) => items.map((item) => item.classList.contains('intro-bio--story')));
+    expect(blocks).toEqual([false, true]);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.modal-card')).toHaveCount(0);
+
+    expect(errors.filter((error) => !error.includes('favicon'))).toEqual([]);
+  });
+
   test('recovers from a corrupt save without crashing', async ({ page }) => {
     const errors = collectErrors(page);
     await openApp(page);
@@ -518,7 +572,7 @@ test.describe('responsive and accessibility checks', () => {
       sw: document.documentElement.scrollWidth,
       sh: document.documentElement.scrollHeight,
       shell: document.querySelector('.game-shell')?.scrollHeight ?? 0,
-      clipped: [...document.querySelectorAll('.animal-card, .care-btn, .visitor-card, .hud .pill, .btn--endday')]
+      clipped: [...document.querySelectorAll('.animal-card, .care-btn, .tray-story-btn, .visitor-card, .hud .pill, .btn--endday')]
         .filter((el) => {
           const rect = el.getBoundingClientRect();
           return rect.width === 0 || rect.height === 0 || rect.right > innerWidth + 1 || rect.left < -1;
@@ -545,7 +599,7 @@ test.describe('responsive and accessibility checks', () => {
       innerWidth,
       innerHeight,
       sw: document.documentElement.scrollWidth,
-      clipped: [...document.querySelectorAll('.animal-card, .care-btn, .visitor-card, .hud .pill, .btn--endday')]
+      clipped: [...document.querySelectorAll('.animal-card, .care-btn, .tray-story-btn, .visitor-card, .hud .pill, .btn--endday')]
         .filter((el) => {
           const rect = el.getBoundingClientRect();
           return rect.width === 0 || rect.height === 0 || rect.right > innerWidth + 1 || rect.left < -1;
@@ -558,6 +612,24 @@ test.describe('responsive and accessibility checks', () => {
     expect(metricsFr.sw).toBeLessThanOrEqual(metricsFr.innerWidth);
     expect(metricsFr.clipped).toEqual([]);
     expect(metricsFr.overflowLabels).toEqual([]);
+
+    // The tray story button and its modal fit on screen in French too.
+    const storyButton = page.locator('[data-focus-key="story-biscuit"]');
+    await expect(storyButton).toBeVisible();
+    await expect(storyButton).toContainText('Histoire');
+    expect(await storyButton.evaluate((el) => el.scrollWidth <= el.clientWidth + 2)).toBe(true);
+    await storyButton.click();
+    const storyModal = page.locator('.modal-card--story');
+    await expect(storyModal).toBeVisible();
+    await expect(storyModal.locator('.modal-title')).toHaveText('L’histoire de Biscuit');
+    await expect(storyModal.locator('.story-text')).toContainText('boulangerie de quartier');
+    const storyBox = await storyModal.boundingBox();
+    expect(storyBox).not.toBeNull();
+    expect(storyBox!.y).toBeGreaterThanOrEqual(0);
+    expect(storyBox!.y + storyBox!.height).toBeLessThanOrEqual(768);
+    await expect(storyModal.locator('[data-focus-key="story-back"]')).toBeVisible();
+    await storyModal.locator('[data-focus-key="story-back"]').click();
+    await expect(storyButton).toBeFocused();
 
     // Settings and help dialogs fit on screen in French at this size.
     await page.locator('[data-focus-key="hud-menu"]').click();
@@ -583,6 +655,7 @@ test.describe('responsive and accessibility checks', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     // The drive controls stay reachable even if sections need internal scrolling.
     await expect(page.locator('[data-action="care"][data-care="play"]')).toBeVisible();
+    await expect(page.locator('[data-action="open-story"]')).toBeVisible();
     await page.locator('[data-focus-key="hud-menu"]').click();
     await page.locator('[data-focus-key="menu-help"]').click();
     const help = page.locator('.modal-card--help');

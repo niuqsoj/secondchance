@@ -137,7 +137,7 @@ Purchases are blocked when already owned, Trust is too low, coins are insufficie
 
 ## 5. Campaign content and schedule
 
-Campaign content requires a pool of **24 named animals** (12 dogs, 12 cats) and **28 unique visitors**, plus **7 diary notes**, adopter letters, and localized biographies/quirks for every animal. Each new seeded campaign selects **12 animals** (6 dogs, 6 cats) and hosts **14 distinct visitors** over the week; seed `0` keeps the classic curated lineup below.
+Campaign content requires a pool of **24 named animals** (12 dogs, 12 cats) and **28 unique visitors**, plus **7 diary notes**, adopter letters, and localized bios, quirks, and short backstories for every animal. Each new seeded campaign selects **12 animals** (6 dogs, 6 cats) and hosts **14 distinct visitors** over the week; seed `0` keeps the classic curated lineup below.
 
 ### 5.1 Classic arrivals (seed 0; filled in order when kennel space is available)
 
@@ -166,7 +166,7 @@ If kennels are full in the morning, eligible arrivals wait and fill free kennels
 | 6 | **Paul** (either; playful; chatty; independent) · **Amélie** (either; calm; cuddly; shy) |
 | 7 | **Noé** (either; chatty; cuddly; energetic) · **Clara** (either; gentle; cuddly; independent) |
 
-Every visitor also needs a name, a short home description, and a warm first-person quote in both languages. Animal copy needs a short personality bio in both languages. In seeded campaigns, each morning picks 2 unused visitors from the 28-visitor pool whose wishes fit currently sheltered animals (preferring different targets and perfect/good matches), so a campaign hosts 14 distinct visitors; the table above is the classic seed `0` schedule. Initial animal stats should be tuned so the game creates meaningful time trade-offs without becoming unwinnable; the reference values live in `src/game/content.ts`.
+Every visitor also needs a name, a short home description, and a warm first-person quote in both languages. Animal copy needs a short personality bio and a short backstory in both languages; the backstory explains how the animal came to the shelter and what kind of home they hope for. In seeded campaigns, each morning picks 2 unused visitors from the 28-visitor pool whose wishes fit currently sheltered animals (preferring different targets and perfect/good matches), so a campaign hosts 14 distinct visitors; the table above is the classic seed `0` schedule. Initial animal stats should be tuned so the game creates meaningful time trade-offs without becoming unwinnable; the reference values live in `src/game/content.ts`.
 
 A reference sensible route rehomes two animals on Day 1, Pepper on Day 2 (after buying Extra kennel), Luna + Bijou on Day 3, Nougat on Day 4, Pixel on Day 5, and Marcel + Nala on Day 6, reaching 9 adoptions and 75 Trust by Day 6. Day 7 can still be played for more adoptions before the results screen. Do not hard-code that route as the only solution: visitors have overlapping enough wishes that reasonable alternative plans can also succeed.
 
@@ -184,7 +184,7 @@ A reference sensible route rehomes two animals on Day 1, Pepper on Day 2 (after 
 - Every morning: fill empty kennels up to capacity with generated animals, then generate 2 visitors.
 - Generated visitors must always be adoptable in principle: pick a sheltered target animal, use its species (or "either" with some probability), a must-have trait from the target, a bonus trait (usually its other trait), and an avoid trait the target does not have. With 2+ animals, visitors should usually target different animals. A visitor's bonus must differ from its must and avoid traits.
 - Generated animals: species, two distinct traits, one of 12 looks per species, UIDs like `ga-<n>`, names from a seed-shuffled pool (no repeats within a cycle), and varied starting stats. Generated visitors: UIDs like `gv-<n>`, names from a seed-shuffled pool, one of 14 avatar variants, and copy indices for home/quote pools.
-- Copy pools: at least 8 home descriptions, 8 quotes, 4 intro lines per species, and one bio line per trait; 5 Endless diary notes cycled by day. All localized in both languages.
+- Copy pools: at least 8 home descriptions, 8 quotes, 4 intro lines per species, one bio line per trait, 5 story openers per species, and 5 story wishes; 5 Endless diary notes cycled by day. All localized in both languages, and generated stories must stay deterministic from the animal UID.
 - Endless never ends; the HUD shows the day number, adoption total, Trust, pips, and funds without the campaign's `/7` or `/9` goal denominators.
 - Use only the seeded PRNG (`state.rngState`, e.g. mulberry32) in the engine/generator; never `Math.random()`. Language switching must re-render the same generated animals/visitors without rerolling.
 
@@ -201,7 +201,7 @@ A reference sensible route rehomes two animals on Day 1, Pepper on Day 2 (after 
   - Care tray: selected animal identity/hint + four care buttons with icon, name, cost, keyboard shortcut badge, used/disabled states and clear reasons.
   - Visitor rail: scrollable list of visitor cards with avatar, name, home, quote, wish chips (wants species, must-have, bonus, avoids), and a Meet button that names the selected animal. Disable/relabel when there is no selection or no time.
   - Empty states for quiet kennels and for all visitors having gone home happy.
-- **Modals:** briefing, introduction preview (with bio strip, wishes checklist, readiness checklist, outcome banner, rewards, confirm/cancel or safe warning), adoption celebration (hearts, fit badge, rewards, primary CTA), end-of-day confirmation, recap, shop, settings, help, pause menu, generic confirmation, and save-overwrite confirmations.
+- **Modals:** briefing, introduction preview (with bio strip, story strip below it, wishes checklist, readiness checklist, outcome banner, rewards, confirm/cancel or safe warning), animal story modal (opened from the visible Story button in the selected-animal tray), adoption celebration (hearts, fit badge, rewards, primary CTA), end-of-day confirmation, recap, shop, settings, help, pause menu, generic confirmation, and save-overwrite confirmations.
 - **Results:** full-screen campaign summary with animated paw medals (1–3), headline/subtitle by rating, goal checklist with status, four stats (animals rehomed, perfect matches, Trust, total adoption donations), a scrollable letter wall, Continue in Endless, Start a new campaign, Back to title, language switch, sound, and fullscreen controls.
 - **Help:** how to play, campaign goal, daily rhythm with care list, matching rules, overnight/neglect rules, and shortcuts.
 - **Settings:** language, text size (Standard / Large / Extra large), sound switch, volume slider, reduce motion switch, fullscreen button, Done.
@@ -255,7 +255,7 @@ A reference sensible route rehomes two animals on Day 1, Pepper on Day 2 (after 
   - Settings (language row, applies immediately even mid-modal);
   - results top bar (so the finale and letters can be re-read in the other language).
 - Switching language applies instantly without reload, state loss, entity reroll, or audio/state reset. Modal state and current day survive.
-- Update `<html lang>`, document `<title>`, and meta description. Localize all UI, help, tutorial, settings, errors, tooltips, toasts, ARIA labels, live-region announcements, SVG title/description, animal bios, visitor homes/quotes, traits, upgrades, diary notes, letters, results copy, and Endless generated copy.
+- Update `<html lang>`, document `<title>`, and meta description. Localize all UI, help, tutorial, settings, errors, tooltips, toasts, ARIA labels, live-region announcements, SVG title/description, animal bios and stories, visitor homes/quotes, traits, upgrades, diary notes, letters, results copy, and Endless generated copy.
 - Generated Endless content stores language-neutral structural data (seed, UIDs, species, traits, look/avatar variants, copy indices). Rendering pulls copy from the active locale; never store translated strings in game state.
 - Do not ship runtime machine translation: both locales are bundled in the static build. Keep the engine locale-free; all copy lives in typed locale dictionaries keyed by IDs.
 - **French copy quality:** write natural, warm French (not a literal translation), using neutral/inclusive phrasing where natural for animals and adopters. Use typographic apostrophes (`’`), non-breaking spaces (`\u00A0`) before `! ? : ;` and inside `« »` guillemets, and proper French capitalization/grammar. Keep the English and French key sets identical; add automated parity checks for missing keys and placeholder differences.
@@ -340,7 +340,7 @@ Reference implementation: **80 Vitest tests across 6 suites** and **10 Playwrigh
   - i18n: key parity, non-empty, placeholder parity, content ID/length checks, translation differs, `t()` escaping, plural rules (0 singular in French), money formatting, locale detection;
   - storage normalization, save round-trips, wrong slot/version/invalid data/corrupt JSON, phase inconsistency rejection, storage write failures;
   - fullscreen adapter support detection, request/exit/toggle, listeners, webkit fallback, rejection, unsupported behavior, browser-initiated exit sync;
-  - view renderers in EN/FR: no leaked keys or unresolved placeholders, expected labels/attributes, localized bio in intro, empty states, hostile-name escaping.
+  - view renderers in EN/FR: no leaked keys or unresolved placeholders, expected labels/attributes, localized bio and story in the intro, story modal and tray button, empty states, hostile-name escaping.
 - **Playwright E2E (10+ scenarios, default locale `en-US`, 1280×800, server at `http://127.0.0.1:4173`):**
   1. auto-detects French from browser locale on first visit;
   2. live language switch, all settings changes, persistence across reload, switching back to English;

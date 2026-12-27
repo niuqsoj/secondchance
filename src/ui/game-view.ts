@@ -211,6 +211,7 @@ function renderTray(vm: ViewModel, selected: AnimalState | undefined): string {
       : ready
         ? t('play.trayReady')
         : t('play.trayNotReady');
+  const storyLabel = escapeHtml(tText('play.storyButtonAria', { name: selected.name }));
   return `
     <section class="action-tray${ready ? ' is-ready' : ''}" aria-label="${t('play.trayAria', { name: selected.name })}">
       <div class="tray-animal">
@@ -223,7 +224,19 @@ function renderTray(vm: ViewModel, selected: AnimalState | undefined): string {
             <h3 class="tray-name">${actorName(selected.name)}</h3>
             <span class="species-chip species-chip--${selected.species}">${t(selected.species === 'dog' ? 'common.dog' : 'common.cat')}</span>
           </div>
-          <p class="tray-hint">${hint}</p>
+          <div class="tray-meta">
+            <p class="tray-hint">${hint}</p>
+            <button
+              type="button"
+              class="tray-story-btn"
+              data-action="open-story"
+              data-animal-uid="${escapeHtml(selected.uid)}"
+              data-focus-key="story-${escapeHtml(selected.uid)}"
+              aria-haspopup="dialog"
+              aria-label="${storyLabel}"
+              title="${storyLabel}"
+            >${icon('book')}<span>${t('play.storyButton')}</span></button>
+          </div>
         </div>
       </div>
       <div class="care-actions">

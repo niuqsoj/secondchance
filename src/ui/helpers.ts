@@ -85,6 +85,18 @@ export function animalBio(animal: Pick<AnimalState, 'uid' | 'defId' | 'species' 
   return `${intro} ${lines}`;
 }
 
+export function animalStory(animal: Pick<AnimalState, 'uid' | 'defId' | 'species' | 'traits'>): string {
+  const content = getContent();
+  if (animal.defId && animal.defId in content.animals) {
+    return content.animals[animal.defId as StaticAnimalId].story;
+  }
+  const openers = content.generated.storyOpeners[animal.species];
+  const wishes = content.generated.storyWishes;
+  const opener = openers[hashString(`${animal.uid}:opener`) % openers.length];
+  const wish = wishes[hashString(`${animal.uid}:wish`) % wishes.length];
+  return `${opener} ${wish}`;
+}
+
 export function recordBio(
   record: Pick<AdoptionRecord, 'animalUid' | 'animalDefId' | 'animalSpecies' | 'animalTraits'>,
 ): string {
