@@ -30,7 +30,12 @@ function visitorCard(page: Page, name: string) {
   });
 }
 
-async function openApp(page: Page): Promise<void> {
+async function openApp(page: Page, options: { seed?: number } = {}): Promise<void> {
+  const seed = options.seed ?? 0;
+  await page.addInitScript((seedValue) => {
+    Date.now = () => seedValue;
+    Math.random = () => 0;
+  }, seed);
   await page.goto('/');
   await expect(page.locator('.title-screen')).toBeVisible();
 }
@@ -453,6 +458,31 @@ test.describe('core rescue loop', () => {
     const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), CAMPAIGN_KEY);
     expect(saved.state.coins).toBe(65);
     expect(saved.state.phase).toBe('play');
+    expect(errors.filter((error) => !error.includes('favicon'))).toEqual([]);
+  });
+
+  test('starts a seeded campaign with a rerolled roster and fresh visitors', async ({ page }) => {
+    const errors = collectErrors(page);
+    await openApp(page, { seed: 1234 });
+    await startCampaign(page);
+    await expect(page.locator('[data-testid="animal-card"]')).toHaveCount(2);
+    await expect(page.locator('[data-testid="visitor-card"]')).toHaveCount(2);
+    const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), CAMPAIGN_KEY);
+    expect(saved.state.usedVisitorIds).toHaveLength(2);
+    expect(saved.state.arrivals).toHaveLength(10);
+    const selected = [
+      ...saved.state.animals.map((animal: { defId: string }) => animal.defId),
+      ...saved.state.arrivals.map((pending: { animalId: string }) => pending.animalId),
+    ];
+    expect(new Set(selected).size).toBe(12);
+
+    // Reloading resumes the same rolled campaign without rerolling.
+    await page.reload();
+    await page.locator('[data-focus-key="title-campaign-primary"]').click();
+    await expect(page.locator('.game-shell')).toBeVisible();
+    const resumed = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}'), CAMPAIGN_KEY);
+    expect(resumed.state.usedVisitorIds).toEqual(saved.state.usedVisitorIds);
+    expect(resumed.state.arrivals).toEqual(saved.state.arrivals);
     expect(errors.filter((error) => !error.includes('favicon'))).toEqual([]);
   });
 

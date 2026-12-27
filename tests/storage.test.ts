@@ -167,6 +167,17 @@ describe('game saves', () => {
     expect(loaded.state?.animals.map((animal) => animal.uid)).toEqual(['biscuit', 'mochi']);
   });
 
+  it('round-trips a rerolled campaign with its seed and hosted visitors', () => {
+    const storage = new MemoryStorage();
+    const state = createCampaignState(2026);
+    expect(state.usedVisitorIds).toHaveLength(2);
+    expect(saveGame('campaign', state, storage)).toBe(true);
+    const loaded = loadGame('campaign', storage);
+    expect(loaded.corrupt).toBe(false);
+    expect(loaded.state).toEqual(state);
+    expect(loaded.state?.usedVisitorIds).toEqual(state.usedVisitorIds);
+  });
+
   it('round-trips generated endless data and keeps deterministic seeds intact', () => {
     const storage = new MemoryStorage();
     const state = createEndlessState({ seed: 777 });
@@ -218,6 +229,15 @@ describe('game saves', () => {
     (badAnimal.animals[0].stats as Record<string, unknown>).belly = 'plenty';
     storage.raw(STORAGE_KEYS.campaign, JSON.stringify({ version: 1, state: badAnimal }));
     expect(loadGame('campaign', storage)).toEqual({ state: null, corrupt: true });
+
+    const rerolled = structuredClone(createCampaignState(2026));
+    (rerolled as unknown as Record<string, unknown>).usedVisitorIds = 'maya';
+    storage.raw(STORAGE_KEYS.campaign, JSON.stringify({ version: 1, state: rerolled }));
+    expect(loadGame('campaign', storage)).toEqual({ state: null, corrupt: true });
+
+    const endless = createEndlessState({ seed: 7 });
+    (endless as unknown as Record<string, unknown>).seed = 'seven';
+    expect(isValidGameState(endless)).toBe(false);
   });
 
   it('rejects phase inconsistencies that could soft-lock a loaded recap or results screen', () => {

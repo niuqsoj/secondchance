@@ -2,8 +2,13 @@ import {
   ANIMAL_BY_ID,
   ANIMALS,
   BALANCE,
+  CAMPAIGN_ANIMAL_SELECTION,
+  CAMPAIGN_ARRIVAL_DAYS,
   CAMPAIGN_DAYS,
+  CAMPAIGN_VISITOR_COUNT_PER_DAY,
   CARE_BASE,
+  CLASSIC_ANIMAL_ORDER,
+  CLASSIC_VISITOR_ORDER,
   ENDLESS_ANIMAL_NAMES,
   ENDLESS_VISITOR_BONUS_CHANCE,
   ENDLESS_VISITOR_EITHER_CHANCE,
@@ -21,7 +26,8 @@ import {
   TRAITS,
   UPGRADE_BY_ID,
   UPGRADE_IDS,
-  visitorsForDay,
+  VISITOR_BY_ID,
+  VISITORS,
 } from './content';
 import type {
   AdoptionRecord,
@@ -38,6 +44,7 @@ import type {
   MeetResult,
   NeedCheck,
   OvernightEntry,
+  PendingArrival,
   PurchaseResult,
   Species,
   StartEndlessOptions,
@@ -118,12 +125,12 @@ function animalFromDef(def: AnimalDef): AnimalState {
   };
 }
 
-function visitorFromDef(def: VisitorDef): VisitorState {
+function visitorFromDef(def: VisitorDef, avatar = def.avatar): VisitorState {
   return {
     uid: `v-${def.id}`,
     defId: def.id,
     name: def.name,
-    avatar: def.avatar,
+    avatar,
     species: def.species,
     must: def.must,
     bonus: def.bonus,
@@ -148,13 +155,175 @@ function pick<T>(state: GameState, options: readonly T[]): T {
   return options[randomInt(state, options.length)];
 }
 
+function createSeededRng(seed: number): () => number {
+  let value = seed >>> 0;
+  return () => {
+    value = (value + 0x6d2b79f5) >>> 0;
+    let t = value;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffledWith<T>(rng: () => number, items: readonly T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function seededNameOrder(
+  pool: readonly string[],
+  seed: number,
+  kind: 'animal' | 'visitor',
+  cycle: number,
+): string[] {
+  const kindSalt = kind === 'animal' ? 0x51ed270b : 0x2c1b3c6d;
+  const rng = createSeededRng((seed ^ kindSalt ^ Math.imul(cycle + 1, 0x9e3779b1)) >>> 0);
+  return shuffledWith(rng, pool);
+}
+
 function nextPoolName(state: GameState, pool: readonly string[], kind: 'animal' | 'visitor'): string {
   const counterKey = kind === 'animal' ? 'animalNames' : 'visitorNames';
   const counter = state.counters[counterKey];
   state.counters[counterKey] = counter + 1;
-  const base = pool[counter % pool.length];
+  const position = counter % pool.length;
   const cycle = Math.floor(counter / pool.length);
+  const base =
+    typeof state.seed === 'number'
+      ? seededNameOrder(pool, state.seed, kind, cycle)[position]
+      : pool[position];
   return cycle === 0 ? base : `${base} ${cycle + 1}`;
+}
+
+const campaignArrivalCache = new Map<number, PendingArrival[]>();
+
+function classicCampaignArrivals(): PendingArrival[] {
+  return CLASSIC_ANIMAL_ORDER.map((animalId, index) => ({
+    animalId,
+    availableDay: Math.floor(index / 2) + 1,
+  }));
+}
+
+function tryBuildRandomArrivals(rng: () => number): PendingArrival[] | null {
+  const dogs = shuffledWith(
+    rng,
+    ANIMALS.filter((animal) => animal.species === 'dog'),
+  ).slice(0, CAMPAIGN_ANIMAL_SELECTION.dog);
+  const cats = shuffledWith(
+    rng,
+    ANIMALS.filter((animal) => animal.species === 'cat'),
+  ).slice(0, CAMPAIGN_ANIMAL_SELECTION.cat);
+  if (dogs.length < CAMPAIGN_ANIMAL_SELECTION.dog || cats.length < CAMPAIGN_ANIMAL_SELECTION.cat) {
+    return null;
+  }
+  const arrivals: PendingArrival[] = [];
+  for (let day = 1; day <= CAMPAIGN_ARRIVAL_DAYS; day += 1) {
+    const dog = dogs[day - 1];
+    const cat = cats[day - 1];
+    const pair = rng() < 0.5 ? [dog, cat] : [cat, dog];
+    for (const animal of pair) {
+      arrivals.push({ animalId: animal.id, availableDay: day });
+    }
+  }
+  return arrivals;
+}
+
+function buildCampaignArrivals(seedInput: number): PendingArrival[] {
+  const seed = seedInput >>> 0;
+  if (seed === 0) return classicCampaignArrivals();
+  const cached = campaignArrivalCache.get(seed);
+  if (cached) return cached;
+  const rng = createSeededRng(seed ^ 0x9e3779b9);
+  let arrivals: PendingArrival[] | null = null;
+  for (let attempt = 0; attempt < 20 && !arrivals; attempt += 1) {
+    arrivals = tryBuildRandomArrivals(rng);
+  }
+  const resolved = arrivals ?? classicCampaignArrivals();
+  campaignArrivalCache.set(seed, resolved);
+  return resolved;
+}
+
+function shuffleWithState<T>(state: GameState, items: readonly T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = randomInt(state, i + 1);
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function visitorFitAgainstAnimal(
+  visitor: VisitorDef,
+  animal: Pick<AnimalState, 'species' | 'traits'>,
+): 'perfect' | 'good' | null {
+  if (visitor.species !== 'either' && visitor.species !== animal.species) return null;
+  if (!animal.traits.includes(visitor.must)) return null;
+  if (animal.traits.includes(visitor.avoid)) return null;
+  return animal.traits.includes(visitor.bonus) ? 'perfect' : 'good';
+}
+
+function generateCampaignVisitors(state: GameState): VisitorState[] {
+  const used = state.usedVisitorIds ?? [];
+  const usedSet = new Set(used);
+  const remaining = VISITORS.filter((visitor) => !usedSet.has(visitor.id));
+  const shuffled = shuffleWithState(state, remaining);
+  const animals = state.animals;
+
+  const candidates = shuffled
+    .map((visitor) => ({
+      visitor,
+      matches: animals
+        .map((animal) => ({ animalId: animal.uid, fit: visitorFitAgainstAnimal(visitor, animal) }))
+        .filter((match): match is { animalId: string; fit: 'perfect' | 'good' } => match.fit !== null),
+    }))
+    .filter((entry) => entry.matches.length > 0);
+
+  const chosen: VisitorDef[] = [];
+  if (candidates.length >= 2) {
+    let bestScore = -1;
+    let bestPair: [VisitorDef, VisitorDef] | null = null;
+    for (let i = 0; i < candidates.length; i += 1) {
+      for (let j = i + 1; j < candidates.length; j += 1) {
+        const first = candidates[i];
+        const second = candidates[j];
+        const matchedAnimals = new Set<string>();
+        let perfectCount = 0;
+        for (const match of [...first.matches, ...second.matches]) {
+          matchedAnimals.add(match.animalId);
+          if (match.fit === 'perfect') perfectCount += 1;
+        }
+        let score =
+          matchedAnimals.size * 200 +
+          (first.matches.length + second.matches.length) * 20 +
+          perfectCount * 5;
+        if (animals.length > 0 && matchedAnimals.size === animals.length) score += 150;
+        if (score > bestScore) {
+          bestScore = score;
+          bestPair = [first.visitor, second.visitor];
+        }
+      }
+    }
+    if (bestPair) chosen.push(...bestPair);
+  }
+  for (const entry of candidates) {
+    if (chosen.length >= CAMPAIGN_VISITOR_COUNT_PER_DAY) break;
+    if (!chosen.includes(entry.visitor)) chosen.push(entry.visitor);
+  }
+  for (const visitor of shuffled) {
+    if (chosen.length >= CAMPAIGN_VISITOR_COUNT_PER_DAY) break;
+    if (!chosen.includes(visitor)) chosen.push(visitor);
+  }
+
+  const avatars = shuffleWithState(
+    state,
+    Array.from({ length: GENERATED_VISITOR_AVATAR_COUNT }, (_, index) => index),
+  );
+  state.usedVisitorIds = [...used, ...chosen.map((def) => def.id)];
+  return chosen.map((def, index) => visitorFromDef(def, avatars[index % avatars.length]));
 }
 
 function generateEndlessAnimal(state: GameState): AnimalState {
@@ -257,7 +426,18 @@ function beginDay(input: GameState): GameState {
       state.animals.push(animalFromDef(def));
       state.dayArrivals.push(def.id);
     }
-    state.visitors = visitorsForDay(state.day).map(visitorFromDef);
+    if (state.usedVisitorIds) {
+      state.visitors = generateCampaignVisitors(state);
+    } else {
+      const start = (state.day - 1) * CAMPAIGN_VISITOR_COUNT_PER_DAY;
+      state.visitors = CLASSIC_VISITOR_ORDER.slice(
+        start,
+        start + CAMPAIGN_VISITOR_COUNT_PER_DAY,
+      ).flatMap((id) => {
+        const def = VISITOR_BY_ID[id];
+        return def ? [visitorFromDef(def)] : [];
+      });
+    }
   } else {
     while (state.animals.length < capacity) {
       const animal = generateEndlessAnimal(state);
@@ -269,7 +449,9 @@ function beginDay(input: GameState): GameState {
   return state;
 }
 
-export function createCampaignState(): GameState {
+export function createCampaignState(seed = 0): GameState {
+  const normalizedSeed = seed >>> 0;
+  const arrivals = buildCampaignArrivals(normalizedSeed);
   const base: GameState = {
     version: 1,
     mode: 'campaign',
@@ -281,7 +463,7 @@ export function createCampaignState(): GameState {
     animals: [],
     visitors: [],
     upgrades: [],
-    arrivals: ANIMALS.map((animal) => ({ animalId: animal.id, availableDay: animal.arrivalDay })),
+    arrivals: arrivals.map((pending) => ({ ...pending })),
     dayArrivals: [],
     adoptions: [],
     daySummary: null,
@@ -289,9 +471,10 @@ export function createCampaignState(): GameState {
     careSpentToday: 0,
     adoptionFeesToday: 0,
     dayStartTrust: BALANCE.startTrust,
-    rngState: 0,
+    rngState: normalizedSeed,
     counters: { animals: 0, visitors: 0, animalNames: 0, visitorNames: 0 },
   };
+  if (normalizedSeed !== 0) base.usedVisitorIds = [];
   return beginDay(base);
 }
 
@@ -319,6 +502,7 @@ export function createEndlessState(options: StartEndlessOptions): GameState {
     adoptionFeesToday: 0,
     dayStartTrust: BALANCE.startTrust,
     rngState: options.seed >>> 0,
+    seed: options.seed >>> 0,
     counters: { animals: 0, visitors: 0, animalNames: 0, visitorNames: 0 },
   };
   return beginDay(base);

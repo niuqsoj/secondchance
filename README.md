@@ -37,7 +37,7 @@ Built with Vite, TypeScript, vanilla DOM/CSS/SVG and the Web Audio API. No UI fr
 
 ## What makes it special
 
-- **A full cozy campaign, then Endless.** Seven in-game days, 12 rescue animals, 14 visitors, six permanent upgrades and a 3-paw rating — followed by a seeded Endless mode that generates new animals and visitors forever.
+- **A full cozy campaign, then Endless.** Seven in-game days, 12 rescue animals drawn from a 24-animal pool, 14 visitors from a 28-visitor pool, six permanent upgrades and a 3-paw rating. Every new campaign is seeded and rerolled, then Endless keeps generating new animals and visitors forever.
 - **English and Français, side by side.** Every label, story beat, letter, generated bio, accessibility name and toast is localized. Switch language at any time, even mid-day, without losing progress or rerolling generated animals.
 - **Matching you can understand.** Every visitor shows their species preference, must-have trait, bonus trait and deal-breaker. The introduction preview checks everything for you before you commit a time pip.
 - **Original art and sound.** All illustrations are hand-built inline SVG with configurable palettes; music and sound effects are synthesized at runtime with Web Audio. No stock assets, sprites or audio downloads.
@@ -52,7 +52,7 @@ Built with Vite, TypeScript, vanilla DOM/CSS/SVG and the Web Audio API. No UI fr
 - **2 paws:** at least 6 adoptions **and** 40 Trust.
 - **1 paw:** anything else.
 
-**Each morning** you receive a $25 city grant and two new visitors; animals with free kennels arrive too. You start Day 1 with $65, 25 Trust, two kennels and **7 time pips** per day (8 with the volunteer upgrade).
+**Each morning** you receive a $25 city grant and two new visitors; animals with free kennels arrive too. Each campaign rolls a fresh lineup: 12 of the 24 rescue animals (6 dogs and 6 cats, arriving in pairs on Days 1–6) and two compatible visitors per day from a pool of 28. You start Day 1 with $65, 25 Trust, two kennels and **7 time pips** per day (8 with the volunteer upgrade).
 
 **At the end of the day**, choose **End day**. If pips remain and animals are present, the game asks for confirmation first. Then the evening recap shows adoptions, unmatched visitors and the shelter's overnight changes.
 
@@ -208,8 +208,8 @@ Corrupt or incompatible saves are left untouched and reported with a notice; sta
 
 ### Design notes
 
-- **Content:** 12 named rescue animals (6 dogs, 6 cats), 14 unique visitors, 6 upgrades, 7 daily diary entries, adopter thank-you letters and 5 Endless diary notes, all written in both languages.
-- **Balance:** default values live in `src/game/content.ts` (`BALANCE`, `CARE_BASE`, `UPGRADES`). `tests/simulation.test.ts` plays a sensible route that rehomes 9 animals by Day 6 with 75 Trust, plus a do-nothing route that ends with one paw.
+- **Content:** 24 named rescue animals (12 dogs, 12 cats, with 12 portrait looks per species) and 28 unique visitors, 6 upgrades, 7 daily diary entries, adopter thank-you letters and 5 Endless diary notes, all written in both languages. Each campaign uses 12 animals and 14 visitors; classic seed 0 keeps the original curated lineup for deterministic tests and saves.
+- **Balance:** default values live in `src/game/content.ts` (`BALANCE`, `CARE_BASE`, `UPGRADES`). `tests/simulation.test.ts` plays a sensible route that rehomes 9 animals by Day 6 with 75 Trust, a do-nothing route that ends with one paw, and rerolled seeds with sensible play that also reach 3 paws.
 - **Offline:** the production build bundles fonts, scripts, styles and SVG icons; it makes no network requests at runtime. Hosted screenshots and badges appear only in this README.
 
 ## Project documents

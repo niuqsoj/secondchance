@@ -58,14 +58,12 @@ export interface AnimalDef {
   traits: [TraitId, TraitId];
   look: number;
   baseStats: Stats;
-  arrivalDay: number;
 }
 
 export interface VisitorDef {
   id: string;
   name: string;
   avatar: number;
-  day: number;
   species: SpeciesPreference;
   must: TraitId;
   bonus: TraitId;
@@ -187,6 +185,10 @@ export interface GameState {
   adoptionFeesToday: number;
   dayStartTrust: number;
   rngState: number;
+  /** Stable seed for endless-mode name shuffling; absent in legacy saves. */
+  seed?: number;
+  /** Visitors already hosted by a rerolled campaign; absent in classic/legacy saves. */
+  usedVisitorIds?: string[];
   counters: GameCounters;
 }
 

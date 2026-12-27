@@ -356,6 +356,14 @@ export function isValidGameState(value: unknown): value is GameState {
   ) {
     return false;
   }
+  if (value.seed !== undefined && !isNumber(value.seed)) return false;
+  if (
+    value.usedVisitorIds !== undefined &&
+    (!Array.isArray(value.usedVisitorIds) ||
+      !value.usedVisitorIds.every((id) => isNonEmptyString(id)))
+  ) {
+    return false;
+  }
   if (!isRecord(value.counters)) return false;
   if (
     !isNumber(value.counters.animals) ||

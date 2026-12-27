@@ -105,10 +105,10 @@ AGENTS.md / PROMPT.md / LICENSE / README.md
 - Overnight: Belly −15, Cleanliness −10, Spirits −5. With `cozyKennels`: Belly −15, Cleanliness −5, Spirits 0.
   - Neglect check happens **before** overnight decay: if Belly or Cleanliness is below 25 at day's end, Health −15 and Trust −5 for that animal.
 - Upgrades: `extraKennel` $45; `heartyKibble` $32; `playYard` $38; `cozyKennels` $34; `matchmakerNook` $55 (needs 40 Trust); `volunteer` $60 (needs 45 Trust, grants +1 pip immediately and every morning).
-- Campaign: 7 days, 12 animals, 14 visitors (2/day). After Day 7's recap, `continueAfterRecap` moves to the `results` phase.
+- Campaign: 7 days, 2 arrivals/day on Days 1–6 and 2 visitors/day across all 7 days. Pool: 24 named animals (12 dogs, 12 cats) and 28 visitors. Each new seeded campaign (`createCampaignState(seed)`) rolls 6 of 12 dogs + 6 of 12 cats and picks 14 distinct visitors from the pool; day visitors are generated from unused pool members compatible with currently sheltered animals, never rerolled on reload/locale change. Seed `0` (and legacy saves without `usedVisitorIds`) keeps the classic 12-animal/14-visitor schedule. After Day 7's recap, `continueAfterRecap` moves to the `results` phase.
 - Paws: 3 = ≥ 9 adoptions and Trust ≥ 60; 2 = ≥ 6 adoptions and Trust ≥ 40; otherwise 1.
 - Adoption records keep a `letterTemplate` index (`adoptions.length % 3`) and everything needed for the letters wall and celebration, including look/avatar and traits.
-- Endless: every morning fills empty kennels with generated animals (up to capacity), then generates 2 visitors. Visitors must be trait-compatible with a sheltered animal and each visitor's bonus must differ from must/avoid. Generated copy pools are 8 homes, 8 quotes, 4 introductions per species, 8 trait bio lines, and 5 diary notes; keep generated counts, array lengths, and `GENERATED_*` constants in sync.
+- Endless: every morning fills empty kennels with generated animals (up to capacity), then generates 2 visitors. Visitors must be trait-compatible with a sheltered animal and each visitor's bonus must differ from must/avoid. Generated copy pools are 8 homes, 8 quotes, 4 introductions per species, 8 trait bio lines, and 5 diary notes; keep generated counts, array lengths, and `GENERATED_*` constants in sync. Fresh Endless states store `seed` and shuffle each name-pool cycle from it (no sequential Praline/Léa opening; no repeats within a cycle); legacy saves without `seed` keep the old sequential fallback.
 
 ### Day/phase machine
 
@@ -153,7 +153,7 @@ AGENTS.md / PROMPT.md / LICENSE / README.md
 ## Art and styling
 
 - All illustrations are original inline SVG in `src/art/`; no external image files or stock assets.
-  - `pets.ts`: `DOG_LOOKS` and `CAT_LOOKS` each have 8 looks (`GENERATED_LOOK_COUNTS` must stay in sync). SVG `<clipPath>` IDs are generated uniquely per call via the module counter. Use `petPortrait()`; pass `showBackground: false` when embedding in scenes/trays. All pet SVG strings need unique IDs.
+  - `pets.ts`: `DOG_LOOKS` and `CAT_LOOKS` each have 12 looks (`GENERATED_LOOK_COUNTS` must stay in sync) so all 12 dogs and 12 cats in the campaign pool have distinct portraits. SVG `<clipPath>` IDs are generated uniquely per call via the module counter. Use `petPortrait()`; pass `showBackground: false` when embedding in scenes/trays. All pet SVG strings need unique IDs.
   - `visitors.ts`: `AVATAR_LOOKS` has 14 looks (matches `GENERATED_VISITOR_AVATAR_COUNT` and static visitor avatar indexes 0–13).
   - `scene.ts`: title illustration composes nested pet SVGs; its title/desc are localized via call arguments.
   - `icons.ts`: single-source line/filled icons via `icon(name)`.
@@ -166,7 +166,7 @@ AGENTS.md / PROMPT.md / LICENSE / README.md
 - Keys: `secondChance.v1.settings`, `secondChance.v1.progress`, `secondChance.v1.save.campaign`, `secondChance.v1.save.endless`.
 - Settings (`secondChance.v1.settings`): `{ version: 1, locale: 'en'|'fr'|null, sound, volume, reducedMotion, textScale, tutorialDismissed }`. `locale: null` means auto-detect from `navigator.languages` on boot; an explicit choice persists.
 - Progress (`secondChance.v1.progress`): `{ version: 1, endlessUnlocked, bestPaws }`. Endless and best paws unlock when the campaign results phase is reached.
-- Campaign/Endless saves store `{ version: 1, state: GameState }` in separate keys. `loadGame()` validates full state and mode-slot match, and treats wrong versions, missing fields, invalid nested values, or phase inconsistencies as corrupt. Corrupt data is reported once and left untouched until a new game overwrites it.
+- Campaign/Endless saves store `{ version: 1, state: GameState }` in separate keys. `loadGame()` validates full state and mode-slot match, and treats wrong versions, missing fields, invalid nested values, or phase inconsistencies as corrupt. Corrupt data is reported once and left untouched until a new game overwrites it. Optional additive fields (`seed` on new Endless saves, `usedVisitorIds` on rerolled campaign saves) are validated when present and absent in legacy states; keep old saves playable without a version bump.
 - `loadSettings` / `loadProgress` normalize bad values instead of throwing. Do not change key names without a migration.
 
 ## Audio and fullscreen

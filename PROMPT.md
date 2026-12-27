@@ -86,7 +86,7 @@ Stats clamp at 0–100. Show current values, target thresholds, and readiness cl
 
 ### 4.3 Visitors and adoption matching
 
-Each day has **2 visitors** (14 unique visitors across the campaign). A visitor lists:
+Each day has **2 visitors** (14 distinct visitors across a campaign, drawn from a pool of 28). A visitor lists:
 
 - species preference: dog, cat, or either;
 - a **must-have** trait (required);
@@ -137,9 +137,11 @@ Purchases are blocked when already owned, Trust is too low, coins are insufficie
 
 ## 5. Campaign content and schedule
 
-Campaign content requires **12 named animals** (6 dogs, 6 cats), **14 unique visitors**, **7 diary notes**, adopter letters, and localized biographies/quirks for every animal.
+Campaign content requires a pool of **24 named animals** (12 dogs, 12 cats) and **28 unique visitors**, plus **7 diary notes**, adopter letters, and localized biographies/quirks for every animal. Each new seeded campaign selects **12 animals** (6 dogs, 6 cats) and hosts **14 distinct visitors** over the week; seed `0` keeps the classic curated lineup below.
 
-### 5.1 Arrivals (scheduled day; filled in order when kennel space is available)
+### 5.1 Classic arrivals (seed 0; filled in order when kennel space is available)
+
+For seeded campaigns, 6 of the 12 dogs and 6 of the 12 cats are shuffled across Days 1–6 (one dog + one cat each morning, with pair order shuffled).
 
 | Day | Animals |
 |---|---|
@@ -164,7 +166,7 @@ If kennels are full in the morning, eligible arrivals wait and fill free kennels
 | 6 | **Paul** (either; playful; chatty; independent) · **Amélie** (either; calm; cuddly; shy) |
 | 7 | **Noé** (either; chatty; cuddly; energetic) · **Clara** (either; gentle; cuddly; independent) |
 
-Every visitor also needs a name, a short home description, and a warm first-person quote in both languages. Animal copy needs a short personality bio in both languages. Initial animal stats should be tuned so the game creates meaningful time trade-offs without becoming unwinnable; the reference values live in `src/game/content.ts`.
+Every visitor also needs a name, a short home description, and a warm first-person quote in both languages. Animal copy needs a short personality bio in both languages. In seeded campaigns, each morning picks 2 unused visitors from the 28-visitor pool whose wishes fit currently sheltered animals (preferring different targets and perfect/good matches), so a campaign hosts 14 distinct visitors; the table above is the classic seed `0` schedule. Initial animal stats should be tuned so the game creates meaningful time trade-offs without becoming unwinnable; the reference values live in `src/game/content.ts`.
 
 A reference sensible route rehomes two animals on Day 1, Pepper on Day 2 (after buying Extra kennel), Luna + Bijou on Day 3, Nougat on Day 4, Pixel on Day 5, and Marcel + Nala on Day 6, reaching 9 adoptions and 75 Trust by Day 6. Day 7 can still be played for more adoptions before the results screen. Do not hard-code that route as the only solution: visitors have overlapping enough wishes that reasonable alternative plans can also succeed.
 
@@ -181,7 +183,7 @@ A reference sensible route rehomes two animals on Day 1, Pepper on Day 2 (after 
 - Starts at Day 1 of Endless, with a seeded generator saved in state so runs are deterministic and reproducible for tests.
 - Every morning: fill empty kennels up to capacity with generated animals, then generate 2 visitors.
 - Generated visitors must always be adoptable in principle: pick a sheltered target animal, use its species (or "either" with some probability), a must-have trait from the target, a bonus trait (usually its other trait), and an avoid trait the target does not have. With 2+ animals, visitors should usually target different animals. A visitor's bonus must differ from its must and avoid traits.
-- Generated animals: species, two distinct traits, one of 8 looks per species, UIDs like `ga-<n>`, names from a pool, and varied starting stats. Generated visitors: UIDs like `gv-<n>`, names from a pool, one of 14 avatar variants, and copy indices for home/quote pools.
+- Generated animals: species, two distinct traits, one of 12 looks per species, UIDs like `ga-<n>`, names from a seed-shuffled pool (no repeats within a cycle), and varied starting stats. Generated visitors: UIDs like `gv-<n>`, names from a seed-shuffled pool, one of 14 avatar variants, and copy indices for home/quote pools.
 - Copy pools: at least 8 home descriptions, 8 quotes, 4 intro lines per species, and one bio line per trait; 5 Endless diary notes cycled by day. All localized in both languages.
 - Endless never ends; the HUD shows the day number, adoption total, Trust, pips, and funds without the campaign's `/7` or `/9` goal denominators.
 - Use only the seeded PRNG (`state.rngState`, e.g. mulberry32) in the engine/generator; never `Math.random()`. Language switching must re-render the same generated animals/visitors without rerolling.
@@ -214,7 +216,7 @@ A reference sensible route rehomes two animals on Day 1, Pepper on Day 2 (after 
 
 - Warm, sunlit paper-craft shelter aesthetic: cream paper backgrounds, sage green, terracotta, honey, soft rose, sky blue, charcoal-moss ink. Rounded cards, pill buttons, soft depth, restrained shadows, hand-crafted display type.
 - Typography: bundled **Fraunces Variable** (display, with italic) and **Nunito Variable** (body) via `@fontsource-variable/*`. They must support French accents and typographic characters.
-- Original inline SVG pet portraits: modular species looks (ears, coat/ear/muzzle colors, markings, collars/bandanas, accessories) with expressive eyes, blinking, tail wag, and subtle idle motion. Static campaign animals map to specific looks; Endless picks from 8 looks per species. Generate unique SVG `<clipPath>` IDs per rendered instance.
+- Original inline SVG pet portraits: modular species looks (ears, coat/ear/muzzle colors, markings, collars/bandanas, accessories) with expressive eyes, blinking, tail wag, and subtle idle motion. The 12 static dogs and 12 static cats each map to a distinct look; Endless picks from 12 looks per species. Generate unique SVG `<clipPath>` IDs per rendered instance.
 - Visitor avatars: 14 modular illustrated portraits (skin/hair/shirt/background/glasses/earrings variants) in tinted circles.
 - Title illustration: a sunny shelter facade with a tree, plants, bunting, chimney smoke hearts, a dog and cat out front, and soft drifting clouds.
 - Icons: consistent inline stroke/fill icon set (paw, heart, coin, clock, calendar, bowl, ball, sparkle, stethoscope, home, bed, heart-hands, kibble, users, lock, check, award, moon, sun, leaf, bag, sound, fullscreen, menu, close, arrows, help, warning, settings, etc.).
@@ -306,7 +308,7 @@ Use versioned `localStorage` keys:
 
 - `secondChance.v1.settings` — `{ version: 1, locale: 'en' | 'fr' | null, sound: boolean, volume: 0–1, reducedMotion: boolean, textScale: 1 | 1.12 | 1.25, tutorialDismissed: boolean }`.
 - `secondChance.v1.progress` — `{ version: 1, endlessUnlocked: boolean, bestPaws: 0–3 }`.
-- `secondChance.v1.save.campaign` and `secondChance.v1.save.endless` — `{ version: 1, state: GameState }`.
+- `secondChance.v1.save.campaign` and `secondChance.v1.save.endless` — `{ version: 1, state: GameState }`. Additive optional fields (`seed` on fresh Endless saves, `usedVisitorIds` on seeded campaign saves) are validated when present and absent in legacy saves.
 
 Requirements:
 
@@ -381,7 +383,7 @@ Reference implementation: **80 Vitest tests across 6 suites** and **10 Playwrigh
 2. **i18n foundation:** typed UI/content dictionaries for EN/FR, `t`/`tText`/`tCount`/`formatMoney`/`detectLocale`, parity tests. Build every view through these helpers from the start.
 3. **Storage & platform adapters:** versioned localStorage, save validation, settings/progress; fullscreen adapter with tests; Web Audio engine.
 4. **Playable vertical slice:** app controller, title, briefing, play (cards/visitors/care tray), intro preview, celebration, recap, shop, settings/help/menu, results, Endless. Wire autosave, focus management, modal routing, fullscreen, and language switching.
-5. **Content and polish:** all 12 animals/14 visitors/upgrades/diary/letters in both languages; complete SVG art; CSS tokens/layout animations; accessibility/reduced motion/text scale; responsive checks.
+5. **Content and polish:** all 24 animals/28 visitors/upgrades/diary/letters in both languages, seeded campaign reroll (classic seed 0), and Endless name shuffling; complete SVG art; CSS tokens/layout animations; accessibility/reduced motion/text scale; responsive checks.
 6. **Verification and publishing:** expand unit tests and balance simulation; write Playwright scenarios; run build against production preview; verify real browser fullscreen and French layouts; tune balance only with tests updated; write README, AGENTS, and PROMPT; add `LICENSE` and the CI/Pages workflow; push `main` and verify the deployed GitHub Pages build.
 
 ---

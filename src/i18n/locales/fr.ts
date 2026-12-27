@@ -406,6 +406,42 @@ export const frContent: ContentMessages = {
     charlie: {
       bio: 'Un chat tigré débonnaire avec une étincelle malicieuse dans le regard. Charlie est doux avec tout le monde, chasse les souris en peluche avec la plus grande dignité et fait la sieste comme un sport de haut niveau.',
     },
+    otis: {
+      bio: 'Une boule de poils abricot au cœur patient. Otis s’installe dans n’importe quelle pièce avec un grand soupir, veille sur ceux qu’il aime et pense que chaque soirée tranquille mérite un genou où poser sa tête.',
+    },
+    java: {
+      bio: 'Un chiot chocolat au poil brillant et à la langue bien pendue. Java salue le matin d’un jappement joyeux, adore les longues parties dans la cour et raconte volontiers chaque instant de la journée.',
+    },
+    pippin: {
+      bio: 'Une petite boule de poils tachetée, timide au premier regard. Pippin se cache derrière la première paire de jambes venue, puis devient une petite ombre espiègle dès que les jouets apparaissent.',
+    },
+    tilly: {
+      bio: 'Une tendre louloute dorée aux oreilles tombantes, qui sait aussi réclamer son petit coin à elle. Tilly s’approprie le plaid le plus doux, vient chercher un long câlin, puis s’endort tranquillement à quelques pas.',
+    },
+    zephyr: {
+      bio: 'Un aventurier au pelage argenté et aux yeux vifs et curieux. Zéphyr adore se dépenser et partir explorer, puis s’allonge au soleil pour recharger ses batteries à sa façon.',
+    },
+    nino: {
+      bio: 'Un doux chiot caramel et crème aux grandes oreilles attentives. Nino prend son temps avec les inconnus, mais une voix douce et une main patiente révèlent son petit cœur tendre et fidèle.',
+    },
+    perle: {
+      bio: 'Une chatte bleu-gris brume, paisible comme un matin calme. Perle trouve toujours le coussin le plus moelleux, ronronne comme une petite théière et vient volontiers se blottir contre vous.',
+    },
+    sushi: {
+      bio: 'Un élégant chat noir et blanc, espiègle et plein d’idées. Sushi poursuit les souris en peluche avec style, puis vient tout vous raconter.',
+    },
+    moka: {
+      bio: 'Un chat brun café aux yeux dorés et au tempérament discret. Moka observe la pièce depuis un perchoir sûr avant de choisir une personne de confiance pour un lent clignement des yeux.',
+    },
+    capucine: {
+      bio: 'Une chatte crème aux taches gris tourterelle, douce et sûre d’elle. Capucine aime rester à proximité, seule dans son coin mais toujours de bonne compagnie.',
+    },
+    felix: {
+      bio: 'Un chat tigré argenté au ronronnement sonore et au commentaire permanent. Félix surveille la maison depuis le dossier du canapé et bavarde doucement sur tout ce qu’il voit.',
+    },
+    loulou: {
+      bio: 'Un tourbillon roux et blanc aux pattes faites pour bondir. Loulou file après les jouets, puis s’affale sur vos genoux comme si elle avait toujours été là.',
+    },
   },
   traits: {
     gentle: 'Tout doux',
@@ -487,6 +523,76 @@ export const frContent: ContentMessages = {
       home: 'Un foyer douillet avec de la place pour un être de plus',
       quote:
         'Nous cherchons un compagnon tout doux et câlin pour partager nos soirées paisibles et nos longues promenades.',
+    },
+    camille: {
+      home: 'Un appartement ensoleillé en rez-de-chaussée avec un petit jardin',
+      quote:
+        'J’aimerais un chien très câlin et calme pour partager de longues promenades matinales et des après-midi paisibles.',
+    },
+    lucas: {
+      home: 'Une maison pleine de vie avec un grand jardin clôturé',
+      quote:
+        'J’ai un frisbee, une corde qui couine et une énergie sans fin pour un compagnon joueur toujours partant\u00A0!',
+    },
+    elodie: {
+      home: 'Un appartement douillet avec des rebords de fenêtre ensoleillés',
+      quote:
+        'J’adorerais un chat câlin qui se pelotonne sur mes genoux et me raconte sa journée.',
+    },
+    malik: {
+      home: 'Un studio tranquille avec un coin lecture',
+      quote:
+        'Je respecte les animaux qui ont besoin de leur espace — un compagnon calme et indépendant, qui n’a pas besoin de bavarder toute la journée, serait heureux chez moi.',
+    },
+    marguerite: {
+      home: 'Une maison chaleureuse aux longs dimanches après-midi',
+      quote:
+        'J’espère un chat calme et câlin qui aime les plaids doux et les siestes sans se presser.',
+    },
+    timeo: {
+      home: 'Une cuisine familiale où quelqu’un parle toujours',
+      quote:
+        'J’aime les animaux qui ont plein de choses à dire et de l’énergie à revendre — on papotera toute la journée et on jouera dans le jardin.',
+    },
+    juliette: {
+      home: 'Une maison familiale avec un jardin et une caisse de jouets',
+      quote:
+        'Nous cherchons un chien énergique et joueur pour grandir avec nos enfants et remplir le jardin de courses joyeuses.',
+    },
+    antoine: {
+      home: 'Un petit cottage tranquille en lisière de forêt',
+      quote:
+        'J’aimerais un compagnon timide et calme qui préfère les soirées paisibles et un coin chaud près du feu.',
+    },
+    nour: {
+      home: 'Un appartement paisible avec un balcon tranquille',
+      quote:
+        'J’ai toute la patience du monde pour un compagnon timide qui a besoin de temps et d’un doux refuge.',
+    },
+    fabien: {
+      home: 'Un loft avec des coins douillets et une vue sur les toits',
+      quote:
+        'J’aime les animaux avec du caractère — indépendants, bavards et ravis de me tenir compagnie depuis leur perchoir préféré.',
+    },
+    salome: {
+      home: 'Un appartement joyeux plein de jeux de société et de jouets',
+      quote:
+        'J’aimerais un animal énergique et bavard qui transforme chaque soirée en jeu et en belle conversation.',
+    },
+    oscar: {
+      home: 'Un foyer calme avec un tapis moelleux et des habitudes rassurantes',
+      quote:
+        'Je prendrais soin d’un chien timide et calme qui aime les routines douces et vient se blottir quand la confiance est là.',
+    },
+    maud: {
+      home: 'Un appartement lumineux avec un balcon fleuri',
+      quote:
+        'Je cherche un compagnon indépendant et tout doux qui aime flâner près de moi sans réclamer de câlins à longueur de journée.',
+    },
+    tarek: {
+      home: 'Un foyer au grand cœur avec un grand canapé et plein de plaids',
+      quote:
+        'Un compagnon câlin et tout doux qui aime les longues siestes et les soirées paisibles me comblerait de bonheur.',
     },
   },
   upgrades: {

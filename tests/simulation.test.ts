@@ -7,6 +7,7 @@ import {
   continueAfterRecap,
   createCampaignState,
   endDay,
+  evaluateIntro,
   findAnimal,
   meetVisitor,
   performCare,
@@ -191,4 +192,149 @@ describe('campaign balance', () => {
     state = confirmBriefing(state);
     expect(performCare(state, 'biscuit', 'feed').ok).toBe(true);
   });
+
+  it('rerolled campaigns remain winnable with sensible play across seeds', () => {
+    for (const seed of [1, 2, 3, 4, 5, 7, 11, 42, 99, 123, 999, 2026]) {
+      const finished = playRerolledCampaign(seed);
+      const results = campaignResults(finished);
+      expect(results.paws, `seed ${seed}: ${results.adoptions} adoptions, ${results.trust} trust`).toBe(3);
+    }
+  });
 });
+
+const NEED_ACTION: Record<string, CareAction> = {
+  belly: 'feed',
+  spirits: 'play',
+  clean: 'clean',
+  health: 'vet',
+};
+const NEED_THRESHOLD: Record<string, number> = { belly: 50, spirits: 60, clean: 50, health: 60 };
+const CARE_PIP_COST: Record<CareAction, number> = { feed: 1, play: 1, clean: 1, vet: 2 };
+const CARE_COIN_COST: Record<CareAction, number> = { feed: 4, play: 0, clean: 0, vet: 18 };
+
+function requiredCare(state: GameState, animalUid: string): CareAction[] | null {
+  const animal = findAnimal(state, animalUid);
+  if (!animal) return null;
+  const actions: CareAction[] = [];
+  for (const need of ['belly', 'spirits', 'clean', 'health'] as const) {
+    if (animal.stats[need] >= NEED_THRESHOLD[need]) continue;
+    const action = NEED_ACTION[need];
+    if (animal.careUsed.includes(action)) return null;
+    actions.push(action);
+  }
+  return actions;
+}
+
+function playRerolledCampaign(seed: number): GameState {
+  let state = createCampaignState(seed);
+  for (let day = 1; day <= 7; day += 1) {
+    state = confirmBriefing(state);
+    if (day >= 2 && !state.upgrades.includes('extraKennel') && state.coins >= 45) {
+      const bought = buyUpgrade(state, 'extraKennel');
+      if (bought.ok) state = bought.state;
+    }
+    for (let guard = 0; guard < 40; guard += 1) {
+      if (state.pipsLeft <= 0) break;
+
+      const readyPairs: { visitorUid: string; animalUid: string; perfect: boolean }[] = [];
+      for (const visitor of state.visitors) {
+        for (const animal of state.animals) {
+          const evaluation = evaluateIntro(state, visitor.uid, animal.uid);
+          if (evaluation?.willAdopt) {
+            readyPairs.push({
+              visitorUid: visitor.uid,
+              animalUid: animal.uid,
+              perfect: evaluation.fit === 'perfect',
+            });
+          }
+        }
+      }
+      readyPairs.sort((a, b) => Number(b.perfect) - Number(a.perfect));
+      let adopted = false;
+      for (const pair of readyPairs) {
+        const met = meetVisitor(state, pair.visitorUid, pair.animalUid);
+        if (met.ok) {
+          state = met.state;
+          adopted = true;
+          break;
+        }
+      }
+      if (adopted) continue;
+
+      let bestPlan: {
+        visitorUid: string;
+        animalUid: string;
+        actions: CareAction[];
+        pips: number;
+        perfect: boolean;
+      } | null = null;
+      for (const visitor of state.visitors) {
+        for (const animal of state.animals) {
+          const evaluation = evaluateIntro(state, visitor.uid, animal.uid);
+          if (!evaluation?.traitsOk) continue;
+          const actions = requiredCare(state, animal.uid);
+          if (!actions) continue;
+          const pips = actions.reduce((sum, action) => sum + CARE_PIP_COST[action], 0) + 1;
+          if (pips > state.pipsLeft) continue;
+          const coins = actions.reduce((sum, action) => sum + CARE_COIN_COST[action], 0);
+          if (coins > state.coins) continue;
+          const candidate = {
+            visitorUid: visitor.uid,
+            animalUid: animal.uid,
+            actions,
+            pips,
+            perfect: evaluation.fit === 'perfect',
+          };
+          if (
+            !bestPlan ||
+            (candidate.perfect && !bestPlan.perfect && candidate.pips <= bestPlan.pips + 1) ||
+            (candidate.perfect === bestPlan.perfect && candidate.pips < bestPlan.pips)
+          ) {
+            bestPlan = candidate;
+          }
+        }
+      }
+      if (bestPlan) {
+        let plan = state;
+        let ok = true;
+        for (const action of bestPlan.actions) {
+          const cared = performCare(plan, bestPlan.animalUid, action);
+          if (!cared.ok) {
+            ok = false;
+            break;
+          }
+          plan = cared.state;
+        }
+        if (ok) {
+          const met = meetVisitor(plan, bestPlan.visitorUid, bestPlan.animalUid);
+          if (met.ok) {
+            state = met.state;
+            continue;
+          }
+        }
+      }
+
+      let careChoice: { animalUid: string; action: CareAction } | null = null;
+      let lowestRatio = Infinity;
+      for (const animal of state.animals) {
+        for (const need of ['belly', 'spirits', 'clean', 'health'] as const) {
+          const action = NEED_ACTION[need];
+          if (animal.careUsed.includes(action) || animal.stats[need] >= 95) continue;
+          if (!performCare(state, animal.uid, action).ok) continue;
+          const ratio = animal.stats[need] / NEED_THRESHOLD[need];
+          if (ratio < lowestRatio) {
+            lowestRatio = ratio;
+            careChoice = { animalUid: animal.uid, action };
+          }
+        }
+      }
+      if (!careChoice) break;
+      const cared = performCare(state, careChoice.animalUid, careChoice.action);
+      if (!cared.ok) break;
+      state = cared.state;
+    }
+    state = endDay(state);
+    if (day < 7) state = continueAfterRecap(state);
+  }
+  return continueAfterRecap(state);
+}

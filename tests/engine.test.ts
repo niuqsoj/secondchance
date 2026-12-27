@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
   ANIMALS,
+  ANIMAL_BY_ID,
   BALANCE,
+  CAMPAIGN_ANIMAL_POOL_SIZE,
   CAMPAIGN_DAYS,
+  CAMPAIGN_VISITOR_POOL_SIZE,
+  CLASSIC_ANIMAL_ORDER,
+  CLASSIC_VISITOR_ORDER,
+  GENERATED_LOOK_COUNTS,
+  GENERATED_VISITOR_AVATAR_COUNT,
+  TOTAL_CAMPAIGN_ANIMALS,
+  TOTAL_CAMPAIGN_VISITORS,
   UPGRADES,
-  visitorsForDay,
+  VISITORS,
+  VISITOR_BY_ID,
 } from '../src/game/content';
 import {
   buyUpgrade,
@@ -51,22 +61,115 @@ describe('campaign setup', () => {
     expect(state.pipsLeft).toBe(BALANCE.basePips);
     expect(state.animals.map((animal) => animal.uid)).toEqual(['biscuit', 'mochi']);
     expect(state.visitors.map((visitor) => visitor.uid)).toEqual(['v-maya', 'v-tom']);
-    expect(state.arrivals).toHaveLength(ANIMALS.length - 2);
+    expect(state.arrivals).toHaveLength(CLASSIC_ANIMAL_ORDER.length - 2);
+    expect(state.usedVisitorIds).toBeUndefined();
     expect(state.adoptions).toEqual([]);
     expect(isValidGameState(state)).toBe(true);
     expect(confirmBriefing(state).phase).toBe('play');
   });
 
-  it('has data that cannot dead-end matching: every visitor has a distinct must/bonus/avoid set', () => {
-    for (const visitor of visitorsForDay(1).concat(...Array.from({ length: 6 }, (_, i) => visitorsForDay(i + 2)))) {
+  it('has a full, compatible content pool with distinct wishes', () => {
+    for (const visitor of VISITORS) {
       expect(visitor.must).not.toBe(visitor.bonus);
       expect(visitor.must).not.toBe(visitor.avoid);
       expect(visitor.bonus).not.toBe(visitor.avoid);
     }
-    // The campaign is deterministic: 12 animals with scheduled arrival days.
-    expect(ANIMALS).toHaveLength(12);
-    expect(ANIMALS.filter((animal) => animal.species === 'dog')).toHaveLength(6);
-    expect(ANIMALS.filter((animal) => animal.species === 'cat')).toHaveLength(6);
+    expect(ANIMALS).toHaveLength(CAMPAIGN_ANIMAL_POOL_SIZE);
+    expect(ANIMALS.filter((animal) => animal.species === 'dog')).toHaveLength(12);
+    expect(ANIMALS.filter((animal) => animal.species === 'cat')).toHaveLength(12);
+    expect(VISITORS).toHaveLength(CAMPAIGN_VISITOR_POOL_SIZE);
+    expect(new Set(ANIMALS.map((animal) => animal.id)).size).toBe(ANIMALS.length);
+    expect(new Set(VISITORS.map((visitor) => visitor.id)).size).toBe(VISITORS.length);
+    expect(new Set(ANIMALS.map((animal) => animal.name)).size).toBe(ANIMALS.length);
+    expect(new Set(VISITORS.map((visitor) => visitor.name)).size).toBe(VISITORS.length);
+    for (const species of ['dog', 'cat'] as const) {
+      expect(GENERATED_LOOK_COUNTS[species]).toBe(12);
+      expect(ANIMALS.filter((animal) => animal.species === species).every((animal) => animal.look < GENERATED_LOOK_COUNTS[species])).toBe(true);
+    }
+    for (const visitor of VISITORS) {
+      expect(visitor.avatar).toBeLessThan(GENERATED_VISITOR_AVATAR_COUNT);
+    }
+    for (const animal of ANIMALS) {
+      const matches = VISITORS.filter(
+        (visitor) =>
+          (visitor.species === 'either' || visitor.species === animal.species) &&
+          animal.traits.includes(visitor.must) &&
+          !animal.traits.includes(visitor.avoid),
+      );
+      expect(matches.length, `${animal.id} needs enough compatible visitors`).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it('rolls a deterministic, balanced 12-animal roster from the expanded pool for a seed', () => {
+    const same = createCampaignState(2026);
+    const repeat = createCampaignState(2026);
+    const other = createCampaignState(2027);
+    expect(same).toEqual(repeat);
+    expect(other).not.toEqual(same);
+    expect(same.usedVisitorIds).toHaveLength(2);
+
+    const selectedIds = [
+      ...same.animals.map((animal) => animal.defId!),
+      ...same.arrivals.map((pending) => pending.animalId),
+    ];
+    expect(selectedIds).toHaveLength(TOTAL_CAMPAIGN_ANIMALS);
+    expect(new Set(selectedIds).size).toBe(TOTAL_CAMPAIGN_ANIMALS);
+    const selectedTeams = selectedIds.map((id) => ANIMAL_BY_ID[id]);
+    expect(selectedTeams.filter((animal) => animal.species === 'dog')).toHaveLength(6);
+    expect(selectedTeams.filter((animal) => animal.species === 'cat')).toHaveLength(6);
+
+    const dayCounts = new Map<number, number>([[1, same.animals.length]]);
+    for (const pending of same.arrivals) {
+      dayCounts.set(pending.availableDay, (dayCounts.get(pending.availableDay) ?? 0) + 1);
+    }
+    for (let day = 1; day <= 7; day += 1) {
+      if (day <= 6) expect(dayCounts.get(day)).toBe(2);
+      else expect(dayCounts.get(day) ?? 0).toBe(0);
+    }
+    expect(isValidGameState(same)).toBe(true);
+  });
+
+  it('picks fresh, compatible visitors from the pool across a rerolled campaign', () => {
+    const signatures = new Set<string>();
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const state = createCampaignState(seed);
+      const roster = [
+        ...state.animals.map((animal) => animal.defId!),
+        ...state.arrivals.map((pending) => pending.animalId),
+      ]
+        .sort()
+        .join(',');
+      signatures.add(`${roster}|${state.usedVisitorIds?.join(',')}`);
+    }
+    expect(signatures.size).toBeGreaterThan(5);
+
+    let state = createCampaignState(2026);
+    const seen = new Set<string>();
+    for (let day = 1; day <= 7; day += 1) {
+      state = confirmBriefing(state);
+      expect(state.visitors).toHaveLength(2);
+      if (day === 1) {
+        for (const visitor of state.visitors) {
+          expect(
+            state.animals.some((animal) => evaluateIntro(state, visitor.uid, animal.uid)?.traitsOk),
+          ).toBe(true);
+        }
+      }
+      const avatars = state.visitors.map((visitor) => visitor.avatar);
+      expect(new Set(avatars).size).toBe(2);
+      for (const visitor of state.visitors) {
+        expect(visitor.defId).not.toBeNull();
+        expect(VISITOR_BY_ID[visitor.defId!]).toBeTruthy();
+        expect(visitor.avatar).toBeGreaterThanOrEqual(0);
+        expect(visitor.avatar).toBeLessThan(GENERATED_VISITOR_AVATAR_COUNT);
+        expect(seen.has(visitor.defId!)).toBe(false);
+        seen.add(visitor.defId!);
+      }
+      state = endDay(state);
+      if (day < 7) state = continueAfterRecap(state);
+    }
+    expect(seen.size).toBe(TOTAL_CAMPAIGN_VISITORS);
+    expect(CLASSIC_VISITOR_ORDER).toHaveLength(TOTAL_CAMPAIGN_VISITORS);
   });
 });
 
@@ -680,6 +783,31 @@ describe('endless mode', () => {
     expect(totalAdoptions).toBe(10);
     expect(state.adoptions).toHaveLength(10);
     expect(state.day).toBe(11);
+  });
+
+  it('shuffles endless names by seed instead of always opening with the same cast', () => {
+    const openings = new Set<string>();
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const state = createEndlessState({ seed });
+      openings.add(
+        `${state.animals.map((animal) => animal.name).join('|')} / ${state.visitors
+          .map((visitor) => visitor.name)
+          .join('|')}`,
+      );
+    }
+    expect(openings.size).toBeGreaterThan(4);
+
+    let state = createEndlessState({ seed: 99 });
+    const names = new Set<string>();
+    for (let day = 1; day <= 12; day += 1) {
+      state = confirmBriefing(state);
+      for (const animal of state.animals) names.add(animal.name);
+      state = { ...state, animals: [] };
+      state = endDay(state);
+      if (day < 12) state = continueAfterRecap(state);
+    }
+    expect(state.day).toBe(12);
+    expect(names.size).toBe(24);
   });
 
   it('carries upgrades, trust, and funds over from a campaign', () => {

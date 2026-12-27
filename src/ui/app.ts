@@ -464,7 +464,7 @@ export class App {
   }
 
   private startNewCampaign(): void {
-    const game = createCampaignState();
+    const game = createCampaignState(this.makeSeed());
     this.ui.screen = 'game';
     this.ui.slot = 'campaign';
     this.ui.game = game;

@@ -389,6 +389,42 @@ export const enContent = {
     charlie: {
       bio: "A mellow tabby with a playful twinkle in his eye. Charlie is gentle with everyone, chases toy mice with great dignity, and naps like it's an Olympic sport.",
     },
+    otis: {
+      bio: 'A mellow apricot fluffball with a patient heart. Otis settles into any room with a sigh, keeps an eye on everyone he loves, and believes every quiet evening deserves a lap to lean against.',
+    },
+    java: {
+      bio: 'A glossy chocolate pup with a lot to say. Java greets the morning with a wag and a woof, loves long games in the yard, and will happily narrate every step of the day.',
+    },
+    pippin: {
+      bio: 'A small spotted sweetheart with a shy first hello. Pippin peeks out from behind the nearest pair of legs, then blossoms into a playful little shadow once the toys come out.',
+    },
+    tilly: {
+      bio: 'A golden, floppy-eared cuddlebug who also knows exactly when she wants her own space. Tilly claims the softest blanket, leans in for a long hug, then curls up contentedly a few steps away.',
+    },
+    zephyr: {
+      bio: 'A silver-coated adventurer with bright, curious eyes. Zéphyr loves a good romp and a brisk wander, then stretches out in a sunny spot to recharge on his own terms.',
+    },
+    nino: {
+      bio: 'A soft caramel-and-cream pup with big, listening ears. Nino takes his time with new people, but a gentle voice and a patient hand bring out his sweet, steady heart.',
+    },
+    perle: {
+      bio: 'A misty blue-grey cat as serene as a quiet morning. Perle finds the softest cushion, purrs like a tiny teacup, and is always ready to settle beside you.',
+    },
+    sushi: {
+      bio: 'A dapper tuxedo cat with a playful streak and plenty of opinions. Sushi chases toy mice with style and tells you all about it afterwards.',
+    },
+    moka: {
+      bio: 'A rich coffee-brown cat with golden eyes and a quiet nature. Moka likes to watch the room from a safe perch before choosing a trusted friend for a slow blink.',
+    },
+    capucine: {
+      bio: 'A cream cat with dove-grey patches and a gentle, self-possessed air. Capucine is happy to sit nearby, keeping her own company while offering quiet companionship.',
+    },
+    felix: {
+      bio: 'A silver tabby with a rumbling purr and a running commentary. Félix supervises the house from the back of the sofa and chats softly about everything he sees.',
+    },
+    loulou: {
+      bio: 'A bright ginger-and-white whirlwind with paws made for pouncing. Loulou zooms after toys, then flops into your lap as if she had always belonged there.',
+    },
   },
   traits: {
     gentle: 'Gentle',
@@ -456,6 +492,62 @@ export const enContent = {
     clara: {
       home: 'A cozy home with room for one more',
       quote: "We're looking for a gentle, cuddly companion to share our quiet evenings and long walks.",
+    },
+    camille: {
+      home: 'A sunny ground-floor flat with a garden patch',
+      quote: "I'd love a cuddly dog with a calm soul to share slow morning walks and lazy afternoons.",
+    },
+    lucas: {
+      home: 'A lively house with a big, fenced yard',
+      quote: "I've got a frisbee, a squeaky rope, and endless energy for a playful friend who's always up for a game!",
+    },
+    elodie: {
+      home: 'A cozy apartment with sunny window ledges',
+      quote: "I'd adore a cuddly cat who curls up on my lap and tells me all about her day.",
+    },
+    malik: {
+      home: 'A quiet studio with a reading corner',
+      quote: "I respect a pet who likes their own space — a calm, independent companion who doesn't need to chatter all day would suit my peaceful home.",
+    },
+    marguerite: {
+      home: 'A warm house with long Sunday afternoons',
+      quote: "I'm hoping for a calm lap cat who enjoys soft blankets and unhurried afternoon naps.",
+    },
+    timeo: {
+      home: 'A busy family kitchen where someone is always talking',
+      quote: 'I love a pet with plenty to say and energy to spare — we can chat all day and play in the garden.',
+    },
+    juliette: {
+      home: 'A family home with a garden and a box of toys',
+      quote: "We're looking for an energetic, playful dog to grow up alongside our children and fill the garden with happy zoomies.",
+    },
+    antoine: {
+      home: 'A quiet cottage at the edge of the woods',
+      quote: "I'd like a shy, calm companion who prefers quiet evenings and a warm corner by the fire.",
+    },
+    nour: {
+      home: 'A gentle apartment with a peaceful balcony',
+      quote: 'I have all the patience in the world for a shy companion who needs time to trust and a soft place to land.',
+    },
+    fabien: {
+      home: 'A loft with plenty of nooks and a view over the rooftops',
+      quote: 'I enjoy a pet with character — independent, talkative, and happy to keep me company from their favorite perch.',
+    },
+    salome: {
+      home: 'A cheerful flat full of board games and toys',
+      quote: "I'd love an energetic chatterbox who turns every evening into a game and a good conversation.",
+    },
+    oscar: {
+      home: 'A quiet home with a soft rug and a patient routine',
+      quote: "I'd cherish a shy, calm dog who likes gentle routines and curling up close once trust is earned.",
+    },
+    maud: {
+      home: 'A bright apartment with a balcony garden',
+      quote: "I'm looking for an independent, gentle companion who likes to potter beside me without asking for constant cuddles.",
+    },
+    tarek: {
+      home: 'A soft-hearted home with a big sofa and plenty of blankets',
+      quote: "I'd be delighted by a cuddly, gentle companion who loves long naps and quiet evenings together.",
     },
   },
   upgrades: {
